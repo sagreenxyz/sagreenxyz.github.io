@@ -22,21 +22,21 @@ const raw: Record<string, Record<string, string>> = {
 		'Cardiovascular: valve and inflammatory':
 			'Aortic stenosis; Aortic regurgitation; Mitral stenosis; Mitral regurgitation; Endocarditis; Myocarditis; Pericarditis; Cardiac tamponade; Rheumatic heart disease',
 		'Cardiovascular: vascular':
-			"Peripheral artery disease; Chronic venous insufficiency; Venous ulcers; Arterial ulcers; Deep vein thrombosis (DVT); Aortic aneurysm; Aortic dissection; Raynaud's phenomenon; Buerger's disease",
+			"Peripheral artery disease; Chronic venous insufficiency; Venous ulcers; Arterial ulcers; Deep vein thrombosis (DVT); Aortic aneurysm; Aortic dissection; Raynaud's phenomenon; Buerger's disease; Varicose veins",
 		'Respiratory: upper airway':
-			'Rhinitis; Sinusitis; Pharyngitis; Epistaxis; Obstructive sleep apnea; Laryngeal cancer',
+			'Rhinitis; Sinusitis; Pharyngitis; Epistaxis; Obstructive sleep apnea; Laryngeal cancer; Common cold (acute viral rhinopharyngitis); Laryngitis; Deviated septum; Nasal fracture; Nasal and sinus obstruction; Head and neck cancer',
 		'Respiratory: obstructive':
 			'Asthma; Status asthmaticus; COPD: emphysema; COPD: chronic bronchitis; Bronchiectasis',
 		'Respiratory: infectious':
-			'Influenza; COVID-19; Pneumonia; Tuberculosis; Lung abscess; Fungal lung infections',
+			'Influenza; COVID-19; Pneumonia; Tuberculosis; Lung abscess; Fungal lung infections; Acute bronchitis; Atypical mycobacterial infection',
 		'Respiratory: pleural, vascular and other':
-			'Atelectasis; Pleural effusion; Empyema; Pneumothorax; Tension pneumothorax; Hemothorax; Flail chest; Pulmonary embolism; Pulmonary hypertension; Cor pulmonale; Pulmonary fibrosis; Lung cancer',
+			'Atelectasis; Pleural effusion; Empyema; Pneumothorax; Tension pneumothorax; Hemothorax; Flail chest; Pulmonary embolism; Pulmonary hypertension; Cor pulmonale; Pulmonary fibrosis; Lung cancer; Pleurisy; Rib fractures; Sarcoidosis; Environmental lung diseases',
 		'Neurologic: vascular and acute':
 			'Transient ischemic attack (TIA); Ischemic stroke; Hemorrhagic stroke; Subarachnoid hemorrhage; Cerebral aneurysm; Concussion; Traumatic brain injury; Epidural hematoma; Subdural hematoma; Increased intracranial pressure; Brain tumor',
 		'Neurologic: spinal':
 			'Spinal cord injury; Autonomic dysreflexia; Herniated disc; Cauda equina syndrome',
 		'Neurologic: chronic and degenerative':
-			"Epilepsy and seizures; Migraine; Parkinson's disease; Multiple sclerosis; Amyotrophic lateral sclerosis (ALS); Myasthenia gravis; Huntington's disease; Alzheimer's disease; Other dementias",
+			"Epilepsy and seizures; Migraine; Parkinson's disease; Multiple sclerosis; Amyotrophic lateral sclerosis (ALS); Myasthenia gravis; Huntington's disease; Alzheimer's disease; Other dementias; Cluster headache; Tension-type headache; Restless legs syndrome",
 		'Neurologic: infectious and peripheral':
 			"Meningitis; Encephalitis; Guillain-Barré syndrome; Bell's palsy; Trigeminal neuralgia; Peripheral neuropathy",
 		'Endocrine: diabetes':
@@ -48,11 +48,11 @@ const raw: Record<string, Record<string, string>> = {
 		'Renal and urinary':
 			'Cystitis; Pyelonephritis; Urosepsis; Kidney stones; Hydronephrosis; Glomerulonephritis; Nephrotic syndrome; Polycystic kidney disease; Acute kidney injury; Chronic kidney disease; End-stage renal disease; Urinary incontinence; Urinary retention; Bladder cancer; Kidney cancer',
 		'GI: upper':
-			"GERD; Hiatal hernia; Barrett's esophagus; Achalasia; Gastritis; Peptic ulcer disease; Upper GI bleed; Dumping syndrome; Esophageal cancer; Gastric cancer",
+			"GERD; Hiatal hernia; Barrett's esophagus; Achalasia; Gastritis; Peptic ulcer disease; Upper GI bleed; Dumping syndrome; Esophageal cancer; Gastric cancer; Nausea and vomiting; Oral inflammation and infections; Oral cancer; Esophagitis",
 		'GI: lower':
-			"Irritable bowel syndrome; Crohn's disease; Ulcerative colitis; Celiac disease; Diverticulitis; Appendicitis; Peritonitis; Lower GI bleed; Bowel obstruction; Paralytic ileus; Abdominal and inguinal hernias; Hemorrhoids; Colorectal cancer",
+			"Irritable bowel syndrome; Crohn's disease; Ulcerative colitis; Celiac disease; Diverticulitis; Appendicitis; Peritonitis; Lower GI bleed; Bowel obstruction; Paralytic ileus; Abdominal and inguinal hernias; Hemorrhoids; Colorectal cancer; Acute abdominal pain; Chronic abdominal pain; Diarrhea; Constipation; Fecal incontinence; Intestinal fistulas; Malabsorption syndrome; Lactase deficiency; Short bowel syndrome; Anal fissure; Anal abscess; Anal fistula; Anal cancer; Pilonidal sinus",
 		'GI: liver, gallbladder, pancreas and nutrition':
-			'Viral hepatitis (A through E); Fatty liver disease; Cirrhosis; Ascites; Esophageal varices; Hepatic encephalopathy; Liver cancer; Gallstones; Cholecystitis; Acute pancreatitis; Chronic pancreatitis; Pancreatic cancer; Malnutrition; Refeeding syndrome',
+			'Viral hepatitis (A through E); Fatty liver disease; Cirrhosis; Ascites; Esophageal varices; Hepatic encephalopathy; Liver cancer; Gallstones; Cholecystitis; Acute pancreatitis; Chronic pancreatitis; Pancreatic cancer; Malnutrition; Refeeding syndrome; Drug- and chemical-induced liver disease',
 		Musculoskeletal:
 			"Sprains and strains; Rotator cuff injury; Carpal tunnel syndrome; Low back pain; Fractures; Hip fracture; Compartment syndrome; Fat embolism syndrome; Amputation; Osteoarthritis; Osteoporosis; Gout; Osteomyelitis; Paget's disease of bone; Bone cancer; Fibromyalgia",
 		'Hematologic: anemias':
@@ -64,16 +64,20 @@ const raw: Record<string, Record<string, string>> = {
 		'Oncologic: emergencies':
 			'Tumor lysis syndrome; Superior vena cava syndrome; Malignant spinal cord compression; Hypercalcemia of malignancy; Febrile neutropenia',
 		Immune:
-			"Allergic reactions; Anaphylaxis; Latex allergy; Systemic lupus erythematosus; Rheumatoid arthritis; Scleroderma; Sjögren's syndrome; Transplant rejection; Graft-versus-host disease",
+			"Allergic reactions; Anaphylaxis; Latex allergy; Systemic lupus erythematosus; Rheumatoid arthritis; Scleroderma; Sjögren's syndrome; Transplant rejection; Graft-versus-host disease; Autoimmune disorders; Immunodeficiency disorders",
 		Infectious:
-			'HIV/AIDS; Opportunistic infections; Mononucleosis; Lyme disease; MRSA; VRE; C. difficile infection; Catheter-associated UTI (CAUTI); Central line infection (CLABSI); Ventilator-associated pneumonia (VAP)',
-		Skin: 'Pressure injuries; Burns; Cellulitis; Shingles; Psoriasis; Eczema; Contact dermatitis; Impetigo; Scabies; Fungal skin infections; Stevens-Johnson syndrome; Necrotizing fasciitis; Basal cell carcinoma; Squamous cell carcinoma; Melanoma',
+			'HIV/AIDS; Opportunistic infections; Mononucleosis; Lyme disease; MRSA; VRE; C. difficile infection; Catheter-associated UTI (CAUTI); Central line infection (CLABSI); Ventilator-associated pneumonia (VAP); Malaria; Protozoal infections; Parasitic worm (helminth) infections',
+		Skin: 'Pressure injuries; Burns; Cellulitis; Shingles; Psoriasis; Eczema; Contact dermatitis; Impetigo; Scabies; Fungal skin infections; Stevens-Johnson syndrome; Necrotizing fasciitis; Basal cell carcinoma; Squamous cell carcinoma; Melanoma; Herpes simplex; Plantar warts; Keloids; Angiomas; Alopecia; Vitiligo; Keratosis (actinic and seborrheic); Nevi (moles)',
 		'Eyes and ears':
-			"Cataracts; Open-angle glaucoma; Angle-closure glaucoma; Macular degeneration; Retinal detachment; Conjunctivitis; Hearing loss; Otitis media; Ménière's disease; Vertigo",
+			"Cataracts; Open-angle glaucoma; Angle-closure glaucoma; Macular degeneration; Retinal detachment; Conjunctivitis; Hearing loss; Otitis media; Ménière's disease; Vertigo; Refractive errors; Corneal abrasion; Eye trauma; Strabismus; Blepharitis; Hordeolum (stye); Uveitis; Eye tumors; Otitis externa; Otosclerosis; Presbycusis; Cerumen impaction; Foreign body in the ear",
+		'Eyes, ears and skin: findings to recognize':
+			'Diplopia; Photophobia; Ptosis; Exophthalmos; Tinnitus; Jaundice; Cyanosis; Erythema; Petechiae; Ecchymosis; Hematoma; Skin tenting',
+		'Pain, inflammation and healing':
+			'Acute pain; Nociceptive pain; Neuropathic pain; Acute inflammation; Chronic inflammation; Fever; Impaired wound healing',
 		'Reproductive: female':
 			'Endometriosis; Polycystic ovary syndrome (PCOS); Uterine fibroids; Pelvic inflammatory disease; Pelvic organ prolapse; Menopause; Cervical cancer; Ovarian cancer; Endometrial cancer',
 		'Reproductive: male':
-			'Benign prostatic hyperplasia (BPH); Prostatitis; Epididymitis; Testicular torsion; Testicular cancer; Erectile dysfunction',
+			'Benign prostatic hyperplasia (BPH); Prostatitis; Epididymitis; Testicular torsion; Testicular cancer; Erectile dysfunction; Penile cancer; Hydrocele; Hypogonadism; Male infertility',
 		'Sexually transmitted infections':
 			'Chlamydia; Gonorrhea; Syphilis; Genital herpes; HPV; Trichomoniasis',
 		'Fluids and electrolytes':
@@ -88,7 +92,7 @@ const raw: Record<string, Record<string, string>> = {
 		'Organ failure':
 			'Sepsis; Acute respiratory distress syndrome (ARDS); Acute respiratory failure; Multiple organ dysfunction syndrome; Acute liver failure',
 		Emergencies:
-			'Cardiac arrest; Polytrauma; Abdominal trauma; Rhabdomyolysis; Poisoning; Drug overdose; Heat stroke; Hypothermia; Frostbite; Drowning; Bites and stings',
+			'Cardiac arrest; Polytrauma; Abdominal trauma; Rhabdomyolysis; Poisoning; Drug overdose; Heat stroke; Hypothermia; Frostbite; Drowning; Bites and stings; Salicylate (aspirin) toxicity',
 	},
 	'Maternal-newborn': {
 		'Early pregnancy':
