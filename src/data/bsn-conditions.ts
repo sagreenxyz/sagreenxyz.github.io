@@ -13,6 +13,52 @@ export const aspects = [
 	'Patient teaching',
 ];
 
+// What to look for under each aspect. Shown on a condition's page until its notes are written.
+export const aspectPrompts: Record<string, string[]> = {
+	Pathophysiology: [
+		'What is it, and what are its types or stages?',
+		'What goes wrong at the cell, organ and system level?',
+		'How does that produce the symptoms?',
+		'Is it acute or chronic, and how does it progress?',
+	],
+	'Causes and risk factors': [
+		'What causes it?',
+		'Which risk factors can be changed, and which cannot?',
+		'Who gets it most often?',
+		'How is it prevented or screened for?',
+	],
+	'Signs and symptoms': [
+		'What are the early, late and classic findings?',
+		'How does it look different in children, pregnancy or older adults?',
+		'Which findings are red flags?',
+	],
+	'Labs and diagnostics': [
+		'Which labs are abnormal, in which direction, and why?',
+		'Which test confirms it?',
+		'What nursing care is needed before and after testing?',
+	],
+	'Medications and treatment': [
+		'Which drug classes are used, and how do they work?',
+		'What do you check before giving each one?',
+		'Which procedures, surgery or supportive therapy may be needed?',
+	],
+	'Nursing priorities': [
+		'What do you assess and do first, and why?',
+		'What do you monitor?',
+		'What can be delegated, and what must the RN do?',
+	],
+	Complications: [
+		'What can go wrong, and what is the first sign?',
+		'What do you do right away?',
+		'When do you call the provider or rapid response?',
+	],
+	'Patient teaching': [
+		'What should the patient know about medications, diet and activity?',
+		'Which symptoms should they report, and how urgently?',
+		'What do they need at home after discharge?',
+	],
+};
+
 const raw: Record<string, Record<string, string>> = {
 	'Adult health (med-surg)': {
 		'Cardiovascular: coronary and pump':
@@ -226,13 +272,14 @@ export const areas = Object.entries(raw).map(([name, groups]) => ({
 		name: group,
 		conditions: items.split(';').map((c) => ({
 			name: c.trim(),
+			slug: slug(c),
 			id: [name, group, c].map(slug).join('/'),
 			courses: coursesFor.get(c.trim()) ?? [],
 		})),
 	})),
 }));
 
-const everyCondition = areas.flatMap((a) => a.groups.flatMap((g) => g.conditions));
+export const everyCondition = areas.flatMap((a) => a.groups.flatMap((g) => g.conditions));
 export const total = everyCondition.length;
 
 const courseNames: Record<string, string> = {
@@ -249,3 +296,8 @@ export const courses = Object.keys(courseLists).map((code) => ({
 const known = new Set(everyCondition.map((c) => c.name));
 const unknown = [...coursesFor.keys()].filter((name) => !known.has(name));
 if (unknown.length) throw new Error(`Course list names not in the checklist: ${unknown.join(', ')}`);
+
+// Each condition's page address comes from its name, so names must stay unique.
+const slugs = everyCondition.map((c) => c.slug);
+const repeated = slugs.filter((s, i) => slugs.indexOf(s) !== i);
+if (repeated.length) throw new Error(`Two conditions share a page address: ${repeated.join(', ')}`);

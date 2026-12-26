@@ -1,0 +1,285 @@
+---
+// One page per checklist condition. Notes come from src/content/conditions/<slug>.mdx;
+// until that file exists, the page shows study prompts instead.
+import { getCollection, render } from 'astro:content';
+import BaseHead from '../../../components/BaseHead.astro';
+import Footer from '../../../components/Footer.astro';
+import FormattedDate from '../../../components/FormattedDate.astro';
+import Header from '../../../components/Header.astro';
+import { areas, aspectPrompts, aspects, everyCondition } from '../../../data/bsn-conditions';
+
+export async function getStaticPaths() {
+	const notes = await getCollection('conditions');
+	const slugs = new Set(everyCondition.map((c) => c.slug));
+	const stray = notes.filter((n) => !slugs.has(n.id));
+	if (stray.length) {
+		throw new Error(`Notes with no matching condition: ${stray.map((n) => n.id).join(', ')}`);
+	}
+
+	const neighbors = (list: typeof everyCondition, slug: string) => {
+		const i = list.findIndex((c) => c.slug === slug);
+		const pick = (c?: (typeof everyCondition)[number]) => (c ? { name: c.name, slug: c.slug } : null);
+		return { prev: pick(list[i - 1]), next: pick(list[i + 1]) };
+	};
+	const byCourse = new Map<string, typeof everyCondition>();
+	for (const c of everyCondition)
+		for (const course of c.courses) byCourse.set(course, [...(byCourse.get(course) ?? []), c]);
+
+	return areas.flatMap((area) =>
+		area.groups.flatMap((group) =>
+			group.conditions.map((condition) => ({
+				params: { condition: condition.slug },
+				props: {
+					condition,
+					place: `${area.name} / ${group.name}`,
+					note: notes.find((n) => n.id === condition.slug),
+					order: Object.fromEntries([
+						['all', neighbors(everyCondition, condition.slug)],
+						...condition.courses.map((k) => [k, neighbors(byCourse.get(k)!, condition.slug)]),
+					]),
+				},
+			})),
+		),
+	);
+}
+
+const { condition, place, note, order } = Astro.props;
+const list = '/blog/bsn-conditions-checklist/';
+const rendered = note ? await render(note) : null;
+
+if (rendered) {
+	const missing = aspects.filter((a) => !rendered.headings.some((h) => h.depth === 2 && h.text === a));
+	if (missing.length) throw new Error(`${condition.slug} is missing sections: ${missing.join(', ')}`);
+}
+const Content = rendered?.Content;
+const description =
+	note?.data.description ?? `Study page for ${condition.name}, from the BSN conditions checklist.`;
+const { prev, next } = order.all;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={condition.name} description={description} />
+		{!note && <meta name="robots" content="noindex" />}
+	</head>
+	<body>
+		<Header />
+		<main>
+			<article
+				class="narrow cond"
+				data-id={condition.id}
+				data-slug={condition.slug}
+				data-aspects={JSON.stringify(aspects)}
+				data-order={JSON.stringify(order)}
+			>
+				<p class="back"><a href={`${list}#c-${condition.slug}`} data-back>← Back to the checklist</a></p>
+				<p class="place">{place}</p>
+				<h1>{condition.name}</h1>
+				{condition.courses.length > 0 && (
+					<p class="tags">
+						{condition.courses.map((k) => <a href={`${list}?course=${k}#checklist`}>{k}</a>)}
+					</p>
+				)}
+				<p class="progress" aria-live="polite" data-progress></p>
+
+				<div class="prose">
+					{Content ? (
+						<Content />
+					) : (
+						<Fragment>
+							<p class="pending">
+								Notes for this condition haven't been written yet. Use these questions to guide your study.
+							</p>
+							{aspects.map((a) => (
+								<Fragment>
+									<h2>{a}</h2>
+									<ul>{aspectPrompts[a].map((q) => <li>{q}</li>)}</ul>
+								</Fragment>
+							))}
+						</Fragment>
+					)}
+					<hr />
+					<p class="fine">
+						{note && <Fragment>Updated <FormattedDate date={note.data.updated} />. </Fragment>}
+						This is a study aid, not medical advice. For patient care, use current clinical guidelines,
+						your facility's policies and your instructors.
+					</p>
+				</div>
+
+				<nav class="next" aria-label="Conditions">
+					<a href={prev ? `${list}${prev.slug}/` : list} data-prev hidden={!prev}>
+						<span>Previous</span><b>{prev?.name}</b>
+					</a>
+					<a href={next ? `${list}${next.slug}/` : list} data-next hidden={!next}>
+						<span>Next</span><b>{next?.name}</b>
+					</a>
+				</nav>
+				<p class="back"><a href={`${list}#c-${condition.slug}`} data-back>← Back to the checklist</a></p>
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.cond {
+		padding: 28px 0 24px;
+	}
+	.back a {
+		display: inline-block;
+		padding: 10px 0;
+		font-weight: 500;
+	}
+	.place {
+		margin: 18px 0 8px;
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+	.tags {
+		display: flex;
+		gap: 8px;
+		margin: 16px 0 0;
+	}
+	.tags a {
+		padding: 3px 9px;
+		font: 13px var(--mono);
+		border: 1px solid var(--accent);
+	}
+	.progress {
+		margin: 16px 0 24px;
+		color: var(--muted);
+	}
+	.pending {
+		padding: 14px 16px;
+		background: var(--accent-wash);
+	}
+	.fine {
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+	.next {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 14px;
+		margin-bottom: 16px;
+	}
+	.next a {
+		display: flex;
+		flex-direction: column;
+		padding: 14px;
+		color: var(--ink);
+		border: 1px solid var(--line);
+	}
+	.next a:hover {
+		border-color: var(--accent);
+	}
+	.next a[hidden] {
+		display: none;
+	}
+	.next a[data-next] {
+		grid-column: 2;
+		text-align: right;
+	}
+	.next span {
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+	.next b {
+		font-weight: 500;
+		overflow-wrap: anywhere;
+	}
+	/* The "Learned" boxes are added by the script below. */
+	.cond :global(.prose h2) {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 4px 16px;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
+		scroll-margin-top: 64px;
+	}
+	.cond :global(.learned) {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 40px;
+		font: 500 0.95rem var(--sans);
+		letter-spacing: 0;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.cond :global(.learned input) {
+		width: 18px;
+		height: 18px;
+		accent-color: var(--accent);
+	}
+	.cond :global(.prose h3) {
+		margin-top: 1.4em;
+		font-size: 1.1rem;
+	}
+</style>
+
+<script>
+	const page = document.querySelector<HTMLElement>('.cond')!;
+	const { id, slug } = page.dataset as { id: string; slug: string };
+	const aspects: string[] = JSON.parse(page.dataset.aspects!);
+	const list = '/blog/bsn-conditions-checklist/';
+
+	// Ticks are shared with the checklist: one number per condition, one bit per aspect.
+	const KEY = 'bsn-checklist-v1';
+	const load = (): Record<string, number> => {
+		try {
+			return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+		} catch {
+			return {};
+		}
+	};
+	const boxes: HTMLInputElement[] = [];
+	const paint = () => {
+		const mask = load()[id] || 0;
+		boxes.forEach((box, i) => (box.checked = !!(mask & (1 << i))));
+		const done = boxes.filter((b) => b.checked).length;
+		page.querySelector('[data-progress]')!.textContent = `${done} of ${aspects.length} learned`;
+	};
+	aspects.forEach((name, i) => {
+		const heading = [...page.querySelectorAll('.prose h2')].find((h) => h.textContent!.trim() === name)!;
+		const label = document.createElement('label');
+		label.className = 'learned';
+		const box = document.createElement('input');
+		box.type = 'checkbox';
+		box.setAttribute('aria-label', `${name}: learned`);
+		box.addEventListener('change', () => {
+			const state = load();
+			state[id] = box.checked ? (state[id] || 0) | (1 << i) : (state[id] || 0) & ~(1 << i);
+			try {
+				localStorage.setItem(KEY, JSON.stringify(state));
+			} catch {}
+			paint();
+		});
+		label.append(box, 'Learned');
+		heading.append(label);
+		boxes[i] = box;
+	});
+	paint();
+	window.addEventListener('pageshow', (e) => e.persisted && paint());
+
+	// Opened from a course view: stay in that course for Back, Previous and Next.
+	const order = JSON.parse(page.dataset.order!);
+	const course = new URLSearchParams(location.search).get('course') || '';
+	if (course && course !== 'all' && order[course]) {
+		page.querySelectorAll<HTMLAnchorElement>('[data-back]').forEach((a) => {
+			a.href = `${list}?course=${course}#c-${slug}`;
+			a.textContent = `← Back to the ${course} checklist`;
+		});
+		for (const way of ['prev', 'next']) {
+			const a = page.querySelector<HTMLAnchorElement>(`[data-${way}]`)!;
+			const to = order[course][way];
+			a.hidden = !to;
+			if (!to) continue;
+			a.href = `${list}${to.slug}/?course=${course}`;
+			a.querySelector('b')!.textContent = to.name;
+		}
+	}
+</script>

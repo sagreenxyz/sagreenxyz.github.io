@@ -36,8 +36,8 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 					</summary>
 					<div class="cl-items">
 						{group.conditions.map((c) => (
-							<details class="cl-item" data-id={c.id} data-courses={c.courses.join(' ')}>
-								<summary><span>{c.name}</span>{c.courses.map((k) => <span class="cl-tag">{k}</span>)}<span class="cl-count" /></summary>
+							<details class="cl-item" id={`c-${c.slug}`} data-id={c.id} data-courses={c.courses.join(' ')}>
+								<summary><span><a href={`/blog/bsn-conditions-checklist/${c.slug}/`}>{c.name}</a></span>{c.courses.map((k) => <span class="cl-tag">{k}</span>)}<span class="cl-count" /></summary>
 							</details>
 						))}
 					</div>
@@ -199,6 +199,12 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 	.cl-done > summary .cl-count {
 		color: var(--accent);
 	}
+	.cl-item {
+		scroll-margin-top: 330px;
+	}
+	.cl-here > summary {
+		background: var(--accent-wash);
+	}
 	.cl-items {
 		padding: 0 0 12px 18px;
 	}
@@ -357,6 +363,13 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 			if (!search.value.trim()) groups.forEach((g) => (g.open = !!course));
 		});
 
+		// Remember which condition was opened, so the browser's Back returns to it.
+		items.forEach((el) =>
+			el.querySelector('summary a').addEventListener('click', () => {
+				history.replaceState(null, '', `${location.pathname}${location.search}#${el.id}`);
+			}),
+		);
+
 		// Course view: opens every group so the course reads as one list. The course
 		// is kept in the address (?course=D444), so a view can be linked to.
 		const buttons = [...bar.querySelectorAll('.cl-filter')];
@@ -367,6 +380,11 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.course === course)));
 			view.hidden = !course;
 			if (button) view.querySelector('h3').textContent = `${code}: ${button.dataset.name}`;
+			// Condition pages use this to bring the reader back to the same view.
+			items.forEach((el) => {
+				const link = el.querySelector('summary a');
+				link.search = course ? `?course=${course}` : '';
+			});
 			applyFilters();
 			if (!search.value.trim()) groups.forEach((g) => (g.open = !!course));
 			paint();
@@ -380,7 +398,20 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 			showCourse(code);
 			root.scrollIntoView();
 		};
-		const fromAddress = () => showCourse(new URLSearchParams(location.search).get('course') || '');
+		// Coming back from a condition's page: open its group and scroll to it.
+		const returnToItem = () => {
+			const el = location.hash.startsWith('#c-') && document.getElementById(location.hash.slice(1));
+			items.forEach((item) => item.classList.toggle('cl-here', item === el));
+			if (!el) return;
+			el.closest('.cl-group').open = true;
+			// Stop the browser from restoring an old scroll position over this one.
+			history.scrollRestoration = 'manual';
+			el.scrollIntoView();
+		};
+		const fromAddress = () => {
+			showCourse(new URLSearchParams(location.search).get('course') || '');
+			returnToItem();
+		};
 		buttons.forEach((b) =>
 			b.addEventListener('click', () => goTo(course === b.dataset.course ? '' : b.dataset.course)),
 		);
@@ -394,6 +425,14 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 			}),
 		);
 		window.addEventListener('popstate', fromAddress);
+		// The browser may restore this page as it was; pick up ticks made elsewhere.
+		window.addEventListener('pageshow', (e) => {
+			if (!e.persisted) return;
+			try {
+				state = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+			} catch {}
+			paint();
+		});
 
 		// Reset needs a second press, so a stray tap can't wipe progress.
 		let timer;
@@ -416,6 +455,7 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 
 		bar.hidden = false;
 		fromAddress();
+		window.addEventListener('load', returnToItem, { once: true });
 	}
 	})();
 </script>

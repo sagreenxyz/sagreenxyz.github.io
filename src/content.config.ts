@@ -17,4 +17,14 @@ const blog = defineCollection({
 		}),
 });
 
-export const collections = { blog };
+// Written notes for checklist conditions. The file name must match the condition's
+// page address, for example `left-sided-heart-failure.mdx`.
+const conditions = defineCollection({
+	loader: glob({ base: './src/content/conditions', pattern: '*.{md,mdx}' }),
+	schema: z.object({
+		description: z.string(),
+		updated: z.coerce.date(),
+	}),
+});
+
+export const collections = { blog, conditions };
