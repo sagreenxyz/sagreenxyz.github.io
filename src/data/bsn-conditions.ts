@@ -1,0 +1,167 @@
+// Conditions for the BSN checklist post. Items are separated by ";".
+// Saved progress is keyed by area + group + condition name, so renaming an
+// entry resets the ticks for that entry only.
+
+export const aspects = [
+	'Pathophysiology',
+	'Causes and risk factors',
+	'Signs and symptoms',
+	'Labs and diagnostics',
+	'Medications and treatment',
+	'Nursing priorities',
+	'Complications',
+	'Patient teaching',
+];
+
+const raw: Record<string, Record<string, string>> = {
+	'Adult health (med-surg)': {
+		'Cardiovascular: coronary and pump':
+			'Hypertension; Hypertensive crisis; Hyperlipidemia; Coronary artery disease; Stable angina; Unstable angina; NSTEMI; STEMI; Left-sided heart failure; Right-sided heart failure; Pulmonary edema; Cardiomyopathy',
+		'Cardiovascular: rhythm':
+			'Atrial fibrillation; Atrial flutter; Supraventricular tachycardia (SVT); Bradycardia; Heart blocks; Ventricular tachycardia; Ventricular fibrillation; Asystole; Pulseless electrical activity (PEA)',
+		'Cardiovascular: valve and inflammatory':
+			'Aortic stenosis; Aortic regurgitation; Mitral stenosis; Mitral regurgitation; Endocarditis; Myocarditis; Pericarditis; Cardiac tamponade; Rheumatic heart disease',
+		'Cardiovascular: vascular':
+			"Peripheral artery disease; Chronic venous insufficiency; Venous ulcers; Arterial ulcers; Deep vein thrombosis (DVT); Aortic aneurysm; Aortic dissection; Raynaud's phenomenon; Buerger's disease",
+		'Respiratory: upper airway':
+			'Rhinitis; Sinusitis; Pharyngitis; Epistaxis; Obstructive sleep apnea; Laryngeal cancer',
+		'Respiratory: obstructive':
+			'Asthma; Status asthmaticus; COPD: emphysema; COPD: chronic bronchitis; Bronchiectasis',
+		'Respiratory: infectious':
+			'Influenza; COVID-19; Pneumonia; Tuberculosis; Lung abscess; Fungal lung infections',
+		'Respiratory: pleural, vascular and other':
+			'Atelectasis; Pleural effusion; Empyema; Pneumothorax; Tension pneumothorax; Hemothorax; Flail chest; Pulmonary embolism; Pulmonary hypertension; Cor pulmonale; Pulmonary fibrosis; Lung cancer',
+		'Neurologic: vascular and acute':
+			'Transient ischemic attack (TIA); Ischemic stroke; Hemorrhagic stroke; Subarachnoid hemorrhage; Cerebral aneurysm; Concussion; Traumatic brain injury; Epidural hematoma; Subdural hematoma; Increased intracranial pressure; Brain tumor',
+		'Neurologic: spinal':
+			'Spinal cord injury; Autonomic dysreflexia; Herniated disc; Cauda equina syndrome',
+		'Neurologic: chronic and degenerative':
+			"Epilepsy and seizures; Migraine; Parkinson's disease; Multiple sclerosis; Amyotrophic lateral sclerosis (ALS); Myasthenia gravis; Huntington's disease; Alzheimer's disease; Other dementias",
+		'Neurologic: infectious and peripheral':
+			"Meningitis; Encephalitis; Guillain-Barré syndrome; Bell's palsy; Trigeminal neuralgia; Peripheral neuropathy",
+		'Endocrine: diabetes':
+			'Type 1 diabetes; Type 2 diabetes; Hypoglycemia; Diabetic ketoacidosis (DKA); Hyperosmolar hyperglycemic state (HHS); Diabetic neuropathy; Diabetic nephropathy; Diabetic retinopathy; Diabetic foot ulcers',
+		'Endocrine: thyroid and parathyroid':
+			"Hypothyroidism; Myxedema coma; Hyperthyroidism; Graves' disease; Thyroid storm; Thyroid cancer; Hypoparathyroidism; Hyperparathyroidism",
+		'Endocrine: adrenal, pituitary and metabolic':
+			"Cushing's syndrome; Addison's disease; Adrenal crisis; Pheochromocytoma; Hyperaldosteronism; Acromegaly; SIADH; Diabetes insipidus; Obesity; Metabolic syndrome",
+		'Renal and urinary':
+			'Cystitis; Pyelonephritis; Urosepsis; Kidney stones; Hydronephrosis; Glomerulonephritis; Nephrotic syndrome; Polycystic kidney disease; Acute kidney injury; Chronic kidney disease; End-stage renal disease; Urinary incontinence; Urinary retention; Bladder cancer; Kidney cancer',
+		'GI: upper':
+			"GERD; Hiatal hernia; Barrett's esophagus; Achalasia; Gastritis; Peptic ulcer disease; Upper GI bleed; Dumping syndrome; Esophageal cancer; Gastric cancer",
+		'GI: lower':
+			"Irritable bowel syndrome; Crohn's disease; Ulcerative colitis; Celiac disease; Diverticulitis; Appendicitis; Peritonitis; Lower GI bleed; Bowel obstruction; Paralytic ileus; Abdominal and inguinal hernias; Hemorrhoids; Colorectal cancer",
+		'GI: liver, gallbladder, pancreas and nutrition':
+			'Viral hepatitis (A through E); Fatty liver disease; Cirrhosis; Ascites; Esophageal varices; Hepatic encephalopathy; Liver cancer; Gallstones; Cholecystitis; Acute pancreatitis; Chronic pancreatitis; Pancreatic cancer; Malnutrition; Refeeding syndrome',
+		Musculoskeletal:
+			"Sprains and strains; Rotator cuff injury; Carpal tunnel syndrome; Low back pain; Fractures; Hip fracture; Compartment syndrome; Fat embolism syndrome; Amputation; Osteoarthritis; Osteoporosis; Gout; Osteomyelitis; Paget's disease of bone; Bone cancer; Fibromyalgia",
+		'Hematologic: anemias':
+			'Iron deficiency anemia; B12 deficiency (pernicious) anemia; Folate deficiency anemia; Aplastic anemia; Hemolytic anemia; Anemia of chronic disease; Sickle cell disease and crisis; Thalassemia',
+		'Hematologic: bleeding, clotting and other':
+			'Polycythemia vera; Hemophilia; Von Willebrand disease; Immune thrombocytopenia (ITP); Thrombotic thrombocytopenic purpura (TTP); Heparin-induced thrombocytopenia (HIT); Disseminated intravascular coagulation (DIC); Neutropenia; Transfusion reactions',
+		'Oncologic: cancers':
+			'Acute leukemias; Chronic leukemias; Hodgkin lymphoma; Non-Hodgkin lymphoma; Multiple myeloma; Breast cancer; Prostate cancer',
+		'Oncologic: emergencies':
+			'Tumor lysis syndrome; Superior vena cava syndrome; Malignant spinal cord compression; Hypercalcemia of malignancy; Febrile neutropenia',
+		Immune:
+			"Allergic reactions; Anaphylaxis; Latex allergy; Systemic lupus erythematosus; Rheumatoid arthritis; Scleroderma; Sjögren's syndrome; Transplant rejection; Graft-versus-host disease",
+		Infectious:
+			'HIV/AIDS; Opportunistic infections; Mononucleosis; Lyme disease; MRSA; VRE; C. difficile infection; Catheter-associated UTI (CAUTI); Central line infection (CLABSI); Ventilator-associated pneumonia (VAP)',
+		Skin: 'Pressure injuries; Burns; Cellulitis; Shingles; Psoriasis; Eczema; Contact dermatitis; Impetigo; Scabies; Fungal skin infections; Stevens-Johnson syndrome; Necrotizing fasciitis; Basal cell carcinoma; Squamous cell carcinoma; Melanoma',
+		'Eyes and ears':
+			"Cataracts; Open-angle glaucoma; Angle-closure glaucoma; Macular degeneration; Retinal detachment; Conjunctivitis; Hearing loss; Otitis media; Ménière's disease; Vertigo",
+		'Reproductive: female':
+			'Endometriosis; Polycystic ovary syndrome (PCOS); Uterine fibroids; Pelvic inflammatory disease; Pelvic organ prolapse; Menopause; Cervical cancer; Ovarian cancer; Endometrial cancer',
+		'Reproductive: male':
+			'Benign prostatic hyperplasia (BPH); Prostatitis; Epididymitis; Testicular torsion; Testicular cancer; Erectile dysfunction',
+		'Sexually transmitted infections':
+			'Chlamydia; Gonorrhea; Syphilis; Genital herpes; HPV; Trichomoniasis',
+		'Fluids and electrolytes':
+			'Fluid volume deficit; Fluid volume excess; Third spacing; Hyponatremia; Hypernatremia; Hypokalemia; Hyperkalemia; Hypocalcemia; Hypercalcemia; Hypomagnesemia; Hypermagnesemia; Hypophosphatemia; Hyperphosphatemia',
+		'Acid-base':
+			'Metabolic acidosis; Metabolic alkalosis; Respiratory acidosis; Respiratory alkalosis',
+		Perioperative:
+			'Malignant hyperthermia; Postoperative hemorrhage; Postoperative atelectasis; Postoperative ileus; Surgical site infection; Wound dehiscence; Evisceration',
+	},
+	'Critical care and emergency': {
+		Shock: 'Hypovolemic shock; Cardiogenic shock; Septic shock; Anaphylactic shock; Neurogenic shock; Obstructive shock',
+		'Organ failure':
+			'Sepsis; Acute respiratory distress syndrome (ARDS); Acute respiratory failure; Multiple organ dysfunction syndrome; Acute liver failure',
+		Emergencies:
+			'Cardiac arrest; Polytrauma; Abdominal trauma; Rhabdomyolysis; Poisoning; Drug overdose; Heat stroke; Hypothermia; Frostbite; Drowning; Bites and stings',
+	},
+	'Maternal-newborn': {
+		'Early pregnancy':
+			'Hyperemesis gravidarum; Miscarriage; Ectopic pregnancy; Molar pregnancy; Cervical insufficiency',
+		'Later pregnancy':
+			'Gestational hypertension; Preeclampsia; Eclampsia; HELLP syndrome; Gestational diabetes; Placenta previa; Placental abruption; Placenta accreta; Rh incompatibility; TORCH infections; Group B strep; Multiple gestation',
+		Labor: 'Preterm labor; Prelabor rupture of membranes; Labor dystocia; Shoulder dystocia; Umbilical cord prolapse; Uterine rupture; Amniotic fluid embolism; Chorioamnionitis',
+		Postpartum:
+			'Postpartum hemorrhage; Uterine atony; Endometritis; Mastitis; Postpartum thromboembolism; Postpartum depression; Postpartum psychosis',
+		Newborn:
+			'Prematurity; Neonatal respiratory distress syndrome; Transient tachypnea of the newborn; Meconium aspiration; Newborn jaundice; Kernicterus; Neonatal hypoglycemia; Cold stress; Neonatal sepsis; Necrotizing enterocolitis; Neonatal abstinence syndrome; Fetal alcohol spectrum disorders',
+	},
+	Pediatrics: {
+		Respiratory:
+			'Bronchiolitis (RSV); Croup; Epiglottitis; Childhood asthma; Cystic fibrosis; Foreign body aspiration; Tonsillitis',
+		Cardiac:
+			'Ventricular septal defect; Atrial septal defect; Patent ductus arteriosus; Coarctation of the aorta; Tetralogy of Fallot; Transposition of the great arteries; Kawasaki disease; Rheumatic fever',
+		'Gastrointestinal':
+			"Cleft lip and palate; Tracheoesophageal fistula; Pyloric stenosis; Intussusception; Hirschsprung's disease; Gastroenteritis; Dehydration",
+		'Neurologic and developmental':
+			'Spina bifida; Hydrocephalus; Cerebral palsy; Febrile seizures; Reye syndrome; Down syndrome; Autism spectrum disorder; ADHD',
+		Musculoskeletal:
+			'Developmental dysplasia of the hip; Clubfoot; Scoliosis; Legg-Calvé-Perthes disease; Slipped capital femoral epiphysis; Juvenile idiopathic arthritis; Muscular dystrophy; Osteogenesis imperfecta',
+		'Genitourinary and renal':
+			'Hypospadias; Cryptorchidism; Vesicoureteral reflux; Enuresis; Hemolytic uremic syndrome; Childhood nephrotic syndrome',
+		Cancer: 'Acute lymphoblastic leukemia (ALL); Wilms tumor; Neuroblastoma; Retinoblastoma; Osteosarcoma',
+		'Infectious and communicable':
+			'Measles; Mumps; Rubella; Chickenpox; Pertussis; Fifth disease; Hand, foot and mouth disease; Scarlet fever; Head lice; Pinworms',
+		'Metabolic, safety and other':
+			'Phenylketonuria (PKU); Lead poisoning; Failure to thrive; Sudden infant death syndrome (SIDS); Child abuse and neglect',
+	},
+	'Mental health': {
+		Mood: 'Major depressive disorder; Persistent depressive disorder; Bipolar I disorder; Bipolar II disorder; Seasonal depression; Suicide risk',
+		'Anxiety and trauma':
+			'Generalized anxiety disorder; Panic disorder; Phobias; Obsessive-compulsive disorder; Acute stress disorder; PTSD; Dissociative disorders',
+		Psychotic: 'Schizophrenia; Schizoaffective disorder; Delusional disorder',
+		Personality:
+			'Borderline personality disorder; Antisocial personality disorder; Narcissistic personality disorder; Paranoid personality disorder; Other personality disorders',
+		Eating: 'Anorexia nervosa; Bulimia nervosa; Binge eating disorder',
+		'Substance use':
+			'Alcohol use disorder; Alcohol withdrawal; Delirium tremens; Wernicke-Korsakoff syndrome; Opioid use disorder; Opioid withdrawal; Stimulant use disorder; Sedative use disorder and withdrawal',
+		'Medication-related emergencies and effects':
+			'Serotonin syndrome; Neuroleptic malignant syndrome; Lithium toxicity; Extrapyramidal symptoms; Tardive dyskinesia',
+		Other: 'Somatic symptom disorder; Conduct disorder; Insomnia; Grief; Intimate partner violence',
+	},
+	'Older adult and community health': {
+		Geriatric:
+			'Delirium; Dementia care; Depression in older adults; Falls; Frailty; Polypharmacy; Incontinence in older adults; Elder abuse',
+		Community:
+			'Vaccine-preventable diseases; Disease outbreaks; Foodborne illness; Environmental exposures; Disaster-related illness and injury; Bioterrorism agents',
+		'End of life':
+			'Chronic pain; Dyspnea at end of life; Cachexia; Palliative care needs; Hospice care needs',
+	},
+};
+
+const slug = (s: string) =>
+	s
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+
+export const areas = Object.entries(raw).map(([name, groups]) => ({
+	name,
+	id: slug(name),
+	groups: Object.entries(groups).map(([group, items]) => ({
+		name: group,
+		conditions: items.split(';').map((c) => ({
+			name: c.trim(),
+			id: [name, group, c].map(slug).join('/'),
+		})),
+	})),
+}));
+
+export const total = areas.flatMap((a) => a.groups.flatMap((g) => g.conditions)).length;

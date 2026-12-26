@@ -1,0 +1,314 @@
+---
+import { areas, aspects, total } from '../../data/bsn-conditions';
+---
+
+<div class="cl" data-aspects={JSON.stringify(aspects)}>
+	<div class="cl-bar" hidden>
+		<label class="cl-search">
+			<span class="label">Find a condition</span>
+			<input type="search" placeholder="Try heart failure" autocomplete="off" />
+		</label>
+		<div class="cl-stat">
+			<span class="label" aria-live="polite" data-total></span>
+			<button type="button" class="cl-reset">Reset all</button>
+		</div>
+		<progress max={total * aspects.length} value="0" aria-label="Overall progress"></progress>
+	</div>
+	<p class="cl-none" hidden>No condition matches that search.</p>
+
+	{areas.map((area) => (
+		<section class="cl-area">
+			<h3 id={area.id}>{area.name}</h3>
+			{area.groups.map((group) => (
+				<details class="cl-group">
+					<summary>
+						<span>{group.name}</span>
+						<span class="cl-count">{group.conditions.length}</span>
+					</summary>
+					<div class="cl-items">
+						{group.conditions.map((c) => (
+							<details class="cl-item" data-id={c.id}>
+								<summary><span>{c.name}</span><span class="cl-count" /></summary>
+							</details>
+						))}
+					</div>
+				</details>
+			))}
+		</section>
+	))}
+</div>
+
+<style is:global>
+	/* keep linked headings clear of the sticky site header */
+	.prose:has(.cl) h2 {
+		scroll-margin-top: 76px;
+	}
+	.cl-bar {
+		position: sticky;
+		top: 51px; /* height of the site header */
+		z-index: 5;
+		padding: 14px 0;
+		background: var(--bg);
+		border-bottom: 1px solid var(--line);
+	}
+	.cl-bar[hidden] {
+		display: none;
+	}
+	.cl-search input {
+		display: block;
+		width: 100%;
+		margin-top: 4px;
+		padding: 9px 12px;
+		color: var(--ink);
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: 0;
+	}
+	.cl-stat {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 12px;
+		margin-top: 6px;
+	}
+	.cl button {
+		min-height: 36px;
+		padding: 0;
+		font: 11px var(--mono);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--accent);
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
+	.cl progress {
+		display: block;
+		width: 100%;
+		height: 4px;
+		appearance: none;
+		border: 0;
+		background: var(--line);
+		color: var(--accent);
+	}
+	.cl progress::-webkit-progress-bar {
+		background: var(--line);
+	}
+	.cl progress::-webkit-progress-value {
+		background: var(--accent);
+	}
+	.cl progress::-moz-progress-bar {
+		background: var(--accent);
+	}
+	.cl .cl-area h3 {
+		margin: 1.6em 0 0.5em;
+		scroll-margin-top: 200px;
+	}
+	.cl-group {
+		border-top: 1px solid var(--line);
+	}
+	.cl-area .cl-group:last-child {
+		border-bottom: 1px solid var(--line);
+	}
+	.cl summary {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 16px;
+		min-height: 46px;
+		padding: 8px 4px;
+		line-height: 1.35;
+		cursor: pointer;
+		list-style: none;
+	}
+	.cl summary::-webkit-details-marker {
+		display: none;
+	}
+	.cl summary:hover {
+		background: var(--hover);
+	}
+	.cl-group > summary {
+		font-weight: 500;
+	}
+	.cl summary > span:first-child {
+		padding-left: 1.3em;
+		text-indent: -1.3em;
+	}
+	.cl summary > span:first-child::before {
+		content: '+';
+		display: inline-block;
+		width: 1.3em;
+		text-indent: 0;
+		font-family: var(--mono);
+		color: var(--accent);
+	}
+	.cl details[open] > summary > span:first-child::before {
+		content: '−';
+	}
+	.cl-count {
+		flex: none;
+		font: 11px var(--mono);
+		color: var(--soft);
+	}
+	.cl-done > summary .cl-count {
+		color: var(--accent);
+	}
+	.cl-items {
+		padding: 0 0 12px 18px;
+	}
+	.cl-item {
+		border-top: 1px solid var(--line-soft);
+	}
+	.cl-boxes {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		padding: 2px 4px 10px 1.4em;
+	}
+	.cl-boxes label {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 40px;
+		font-size: 0.95rem;
+		cursor: pointer;
+	}
+	.cl-boxes input {
+		width: 18px;
+		height: 18px;
+		flex: none;
+		accent-color: var(--accent);
+	}
+	.cl-boxes button {
+		justify-self: start;
+	}
+	.cl [hidden] {
+		display: none;
+	}
+</style>
+
+<script is:inline>
+	// Inline on purpose: BlogPost.astro renders the slot twice (for reading time),
+	// and Astro would attach a bundled script only to the discarded first render.
+	(() => {
+	const KEY = 'bsn-checklist-v1';
+	const root = document.querySelector('.cl');
+
+	if (root) {
+		const aspects = JSON.parse(root.dataset.aspects);
+		const all = 2 ** aspects.length - 1;
+		const items = [...root.querySelectorAll('.cl-item')];
+		const groups = [...root.querySelectorAll('.cl-group')];
+		const sections = [...root.querySelectorAll('.cl-area')];
+		const bar = root.querySelector('.cl-bar');
+		const search = bar.querySelector('input');
+		const reset = bar.querySelector('.cl-reset');
+
+		// Each condition is stored as one number, one bit per aspect.
+		let state = {};
+		try {
+			state = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+		} catch {}
+		const save = () => {
+			try {
+				localStorage.setItem(KEY, JSON.stringify(state));
+			} catch {}
+		};
+		const mask = (el) => state[el.dataset.id] || 0;
+		const ticks = (n) => aspects.filter((_, i) => n & (1 << i)).length;
+
+		const paint = () => {
+			let done = 0;
+			for (const el of items) {
+				const n = ticks(mask(el));
+				done += n;
+				el.querySelector('.cl-count').textContent = `${n}/${aspects.length}`;
+				el.classList.toggle('cl-done', n === aspects.length);
+				el.querySelectorAll('input').forEach((box, i) => {
+					box.checked = !!(mask(el) & (1 << i));
+				});
+			}
+			for (const g of groups) {
+				const inside = [...g.querySelectorAll('.cl-item')];
+				const full = inside.filter((el) => el.classList.contains('cl-done')).length;
+				g.querySelector('.cl-count').textContent = `${full}/${inside.length} done`;
+				g.classList.toggle('cl-done', full === inside.length);
+			}
+			const full = root.querySelectorAll('.cl-item.cl-done').length;
+			bar.querySelector('[data-total]').textContent = `${full} of ${items.length} complete`;
+			bar.querySelector('progress').value = done;
+		};
+
+		// Tick boxes are only created when a condition is first opened.
+		const fill = (el) => {
+			if (el.querySelector('.cl-boxes')) return;
+			const wrap = document.createElement('div');
+			wrap.className = 'cl-boxes';
+			aspects.forEach((name, i) => {
+				const label = document.createElement('label');
+				const box = document.createElement('input');
+				box.type = 'checkbox';
+				box.checked = !!(mask(el) & (1 << i));
+				box.addEventListener('change', () => {
+					state[el.dataset.id] = mask(el) ^ (1 << i);
+					save();
+					paint();
+				});
+				label.append(box, name);
+				wrap.append(label);
+			});
+			const every = document.createElement('button');
+			every.type = 'button';
+			every.textContent = 'Tick or clear all';
+			every.addEventListener('click', () => {
+				state[el.dataset.id] = mask(el) === all ? 0 : all;
+				save();
+				paint();
+			});
+			wrap.append(every);
+			el.append(wrap);
+		};
+		items.forEach((el) => el.addEventListener('toggle', () => el.open && fill(el)));
+
+		const plain = (s) =>
+			s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+		search.addEventListener('input', () => {
+			const q = plain(search.value.trim());
+			for (const g of groups) {
+				const groupHit = plain(g.querySelector('summary span').textContent).includes(q);
+				let any = false;
+				g.querySelectorAll('.cl-item').forEach((el) => {
+					const name = plain(el.querySelector('summary span').textContent);
+					el.hidden = !(groupHit || name.includes(q));
+					any ||= !el.hidden;
+				});
+				g.hidden = !any;
+				g.open = !!q && any;
+			}
+			for (const s of sections) s.hidden = !s.querySelector('.cl-group:not([hidden])');
+			root.querySelector('.cl-none').hidden = sections.some((s) => !s.hidden);
+		});
+
+		// Reset needs a second press, so a stray tap can't wipe progress.
+		let timer;
+		const disarm = () => {
+			clearTimeout(timer);
+			timer = undefined;
+			reset.textContent = 'Reset all';
+		};
+		reset.addEventListener('click', () => {
+			if (timer === undefined) {
+				reset.textContent = 'Press again to clear';
+				timer = window.setTimeout(disarm, 4000);
+				return;
+			}
+			disarm();
+			state = {};
+			save();
+			paint();
+		});
+
+		bar.hidden = false;
+		paint();
+	}
+	})();
+</script>
