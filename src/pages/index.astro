@@ -1,58 +1,89 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import PostPlate from '../components/PostPlate.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const latest = posts.slice(0, 3);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.hero {
+				padding: 64px 0 56px;
+			}
+			.titleblock {
+				margin-bottom: 34px;
+			}
+			.hero h1 {
+				max-width: 14ch;
+				margin: 0;
+			}
+			.hero .lede {
+				margin: 22px 0 0;
+			}
+			.hero .dim {
+				margin: 26px 0 0;
+				max-width: 340px;
+			}
+			.cta {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 14px;
+				margin-top: 30px;
+			}
+			.more {
+				margin-top: 30px;
+				font-family: var(--mono);
+				font-size: 12px;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<div class="wrap hero">
+				<div class="titleblock">
+					<div>Author<b>SAGreenXYZ</b></div>
+					<div>Built with<b>Astro</b></div>
+					<div>Posts<b>{posts.length}</b></div>
+				</div>
+				<h1>Notes on things I <span class="em">build</span>, drawn and written down.</h1>
+				<p class="lede">
+					A small blog about projects, tools and what I learn along the way,
+					with <b>diagrams</b> where words aren't enough.
+				</p>
+				<div class="dim left">Fig. 00 · Start here</div>
+				<div class="cta">
+					<a class="btn" href="/blog">Read the blog</a>
+					<a class="btn ghost" href="/about">About me</a>
+				</div>
+			</div>
+
+			<section class="section">
+				<div class="wrap">
+					<div class="sec-head">
+						<h2>Latest posts</h2>
+						<span class="note">{latest.length} of {posts.length} · newest first</span>
+					</div>
+					<ul class="plates">
+						{latest.map((post, i) => (
+							<li><PostPlate post={post} index={i + 1} total={posts.length} /></li>
+						))}
+					</ul>
+					<p class="more"><a href="/blog">Browse every post →</a></p>
+				</div>
+			</section>
 		</main>
 		<Footer />
 	</body>

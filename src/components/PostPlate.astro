@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	index: number;
+	total: number;
+}
+
+const { post, index, total } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<a class="pl" href={`/blog/${post.id}/`}>
+	<span class="top">
+		<span class="t">{pad(index)} / {pad(total)}</span>
+		<span><FormattedDate date={post.data.pubDate} /></span>
+	</span>
+	{post.data.heroImage ? (
+		<span class="img"><Image width={720} height={450} src={post.data.heroImage} alt="" /></span>
+	) : (
+		<span class="img blank" aria-hidden="true">{pad(index)}</span>
+	)}
+	<h3>{post.data.title}</h3>
+	{post.data.description && <p class="d">{post.data.description}</p>}
+</a>

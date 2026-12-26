@@ -9,48 +9,53 @@ import Header from '../components/Header.astro';
 type Props = CollectionEntry<'blog'>['data'];
 
 const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const minutes = Math.max(1, Math.round((await Astro.slots.render('default')).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 230));
 ---
 
 <html lang="en">
 	<head>
 		<BaseHead title={title} description={description} />
 		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
+			.post-head {
+				padding: 64px 0 36px;
+			}
+			.titleblock {
+				margin-bottom: 30px;
+			}
+			.post-head h1 {
 				margin: 0;
 			}
+			.post-head .lede {
+				margin: 20px 0 0;
+			}
+			.post-head .dim {
+				margin-top: 30px;
+			}
 			.hero-image {
-				width: 100%;
+				padding: 11px;
+				background: var(--well);
+				margin-bottom: 48px;
 			}
 			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
+				width: 100%;
+				height: auto;
+				border: 0;
+				background: var(--plate);
 			}
 			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
+				padding-bottom: 48px;
 			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
+			@media (max-width: 520px) {
+				.titleblock {
+					grid-auto-flow: row;
+				}
+				.titleblock > div {
+					border-right: 0;
+					border-bottom: 1px solid var(--line);
+				}
+				.titleblock > div:last-child {
+					border-bottom: 0;
+				}
 			}
 		</style>
 	</head>
@@ -59,22 +64,24 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 		<Header />
 		<main>
 			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
-						</div>
-						<h1>{title}</h1>
-						<hr />
+				<div class="narrow post-head">
+					<div class="titleblock">
+						<div>Published<b><FormattedDate date={pubDate} /></b></div>
+						{updatedDate && <div>Revised<b><FormattedDate date={updatedDate} /></b></div>}
+						<div>Reading<b>{minutes} min</b></div>
 					</div>
+					<h1>{title}</h1>
+					{description && <p class="lede">{description}</p>}
+					<div class="dim left">End of title block</div>
+				</div>
+				{heroImage && (
+					<div class="narrow">
+						<div class="plate hero-image">
+							<Image width={1020} height={510} src={heroImage} alt="" />
+						</div>
+					</div>
+				)}
+				<div class="narrow prose">
 					<slot />
 				</div>
 			</article>
