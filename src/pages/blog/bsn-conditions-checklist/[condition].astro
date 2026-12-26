@@ -6,6 +6,7 @@ import BaseHead from '../../../components/BaseHead.astro';
 import Footer from '../../../components/Footer.astro';
 import FormattedDate from '../../../components/FormattedDate.astro';
 import Header from '../../../components/Header.astro';
+import ReadAloud from '../../../components/ReadAloud.astro';
 import { areas, aspectPrompts, aspects, everyCondition } from '../../../data/bsn-conditions';
 
 export async function getStaticPaths() {
@@ -82,6 +83,7 @@ const { prev, next } = order.all;
 					</p>
 				)}
 				<p class="progress" aria-live="polite" data-progress></p>
+				<ReadAloud target=".cond" />
 
 				<div class="prose">
 					{Content ? (
@@ -244,7 +246,7 @@ const { prev, next } = order.all;
 		page.querySelector('[data-progress]')!.textContent = `${done} of ${aspects.length} learned`;
 	};
 	aspects.forEach((name, i) => {
-		const heading = [...page.querySelectorAll('.prose h2')].find((h) => h.textContent!.trim() === name)!;
+		const heading = [...page.querySelectorAll('.prose h2')].find((h) => h.firstChild!.textContent!.trim() === name)!;
 		const label = document.createElement('label');
 		label.className = 'learned';
 		const box = document.createElement('input');

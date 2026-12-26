@@ -1,0 +1,394 @@
+---
+// Read-aloud player using the browser's own speech engine (Web Speech API).
+// Reads the h1 and .prose of the element matched by `target`, up to a "Sources" heading.
+interface Props {
+	target: string;
+}
+const { target } = Astro.props;
+const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
+---
+
+<div class="ra" data-target={target} hidden>
+	<button type="button" class="btn" data-act="start">Listen to this page</button>
+	<details>
+		<summary>Voice and speed</summary>
+		<div class="ra-set">
+			<label>
+				Speed
+				<select data-speed>
+					{speeds.map((s) => <option value={s} selected={s === 1}>{s}×</option>)}
+				</select>
+			</label>
+			<label>
+				Voice
+				<select data-voice><option value="">Default</option></select>
+			</label>
+		</div>
+	</details>
+	<p class="ra-msg" role="status" hidden></p>
+
+	<div class="ra-bar" role="group" aria-label="Read aloud" hidden>
+		<p data-now></p>
+		<div>
+			<button type="button" data-act="back" aria-label="Previous section">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"></path></svg>
+			</button>
+			<button type="button" class="main" data-act="toggle">Pause</button>
+			<button type="button" data-act="skip" aria-label="Next section">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"></path></svg>
+			</button>
+			<button type="button" data-act="stop">Stop</button>
+		</div>
+	</div>
+</div>
+
+<style is:global>
+	.ra {
+		margin: 0 0 28px;
+	}
+	.ra .btn {
+		min-height: 46px;
+		font: 500 1rem var(--sans);
+		letter-spacing: 0;
+		text-transform: none;
+		cursor: pointer;
+	}
+	.ra summary {
+		display: inline-block;
+		padding: 12px 0;
+		color: var(--accent);
+		cursor: pointer;
+	}
+	.ra-set {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 14px;
+	}
+	.ra-set label {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+		color: var(--muted);
+	}
+	.ra-set select {
+		max-width: min(260px, 80vw);
+		min-height: 44px;
+		padding: 0 10px;
+		font: 16px var(--sans);
+		color: var(--ink);
+		background: var(--panel);
+		border: 1px solid var(--line);
+	}
+	.ra-msg {
+		margin: 8px 0 0;
+	}
+	.ra-bar {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 60;
+		padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+		background: var(--panel);
+		border-top: 1px solid var(--line);
+	}
+	.ra-bar[hidden],
+	.ra[hidden] {
+		display: none;
+	}
+	.ra-bar p {
+		margin: 0 0 6px;
+		text-align: center;
+		font-weight: 500;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.ra-bar div {
+		display: flex;
+		justify-content: center;
+		gap: 8px;
+	}
+	.ra-bar button {
+		display: grid;
+		place-items: center;
+		min-width: 56px;
+		min-height: 46px;
+		padding: 0 14px;
+		font: 500 1rem var(--sans);
+		color: var(--ink);
+		background: transparent;
+		border: 1px solid var(--line);
+		cursor: pointer;
+	}
+	.ra-bar .main {
+		min-width: 108px;
+		color: var(--on-accent);
+		background: var(--accent);
+		border-color: var(--accent);
+	}
+	.ra-bar svg {
+		width: 20px;
+		height: 20px;
+		fill: currentColor;
+	}
+	.ra-here {
+		border-radius: 1px;
+		background: var(--accent-wash);
+		box-shadow: 0 0 0 5px var(--accent-wash);
+	}
+	.ra-listen {
+		min-height: 40px;
+		padding: 0;
+		font: 500 0.95rem var(--sans);
+		letter-spacing: 0;
+		color: var(--accent);
+		background: none;
+		border: 0;
+		cursor: pointer;
+	}
+	body.ra-on {
+		padding-bottom: 120px;
+	}
+</style>
+
+<script>
+	// How clinical shorthand should sound. Order matters: longer forms first.
+	const spoken: [RegExp, string][] = [
+		[/NT-proBNP/g, 'N T pro B N P'],
+		[/HFrEF/g, 'heff ref'],
+		[/HFmrEF/g, 'heff em ref'],
+		[/HFpEF/g, 'heff peff'],
+		[/AHA\/ACC\/HFSA/g, 'A H A, A C C and H F S A'],
+		[/ejection fraction \(EF\)/gi, 'ejection fraction'],
+		[/\bEF\b/g, 'ejection fraction'],
+		[/\bBP\b/g, 'blood pressure'],
+		[/\bARNI\b/g, 'arnee'],
+		[/\bNCJMM\b/g, 'clinical judgment model'],
+		[/\bvs\.?(?=\s)/g, 'versus'],
+		[/\blbs?\b/g, 'pounds'],
+		[/(\d)\s*[–-]\s*(?=\d)/g, '$1 to '],
+		[/(\d)%/g, '$1 percent'],
+		[/≥\s*/g, 'at least '],
+		[/≤\s*/g, 'at most '],
+		[/↑\s*/g, 'increased '],
+		[/↓\s*/g, 'decreased '],
+		[/→/g, ', then '],
+		// Spell these out; many voices try to say them as words.
+		[/\b(RAAS|SGLT2|MRA|UAP|BUN|MI|CAD|JVD|BNP|ECG|CBC|ICU|LPN|RN|UTI|DVT|COPD|DKA|HHS|SIADH)(?=s?\b)/g, 'SPELL'],
+	];
+	const say = (text: string) =>
+		spoken.reduce(
+			(t, [from, to]) =>
+				to === 'SPELL' ? t.replace(from, (m) => m.split('').join(' ')) : t.replace(from, to),
+			text.replace(/\s+/g, ' ').trim(),
+		);
+
+	const root = document.querySelector<HTMLElement>('.ra')!;
+	const page = document.querySelector<HTMLElement>(root.dataset.target!);
+	const synth = window.speechSynthesis;
+	root.hidden = false;
+	const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+	const message = $('.ra-msg');
+	const tell = (text: string) => {
+		message.textContent = text;
+		message.hidden = !text;
+	};
+
+	if (!synth || !page || !('SpeechSynthesisUtterance' in window)) {
+		$('[data-act="start"]').hidden = true;
+		$('details').hidden = true;
+		tell("This browser can't read pages aloud. Try Chrome, Safari or Edge.");
+	} else {
+		// One entry per heading, paragraph, list item or table row, in reading order.
+		type Block = { el: HTMLElement; text: string; section: string; starts: boolean };
+		const blocks: Block[] = [];
+		const title = page.querySelector<HTMLElement>('h1')!;
+		let section = title.textContent!.trim();
+		blocks.push({ el: title, text: say(section), section, starts: true });
+		for (const el of page.querySelectorAll<HTMLElement>(
+			'.prose :is(h2, h3, h4, p, li, blockquote, tr)',
+		)) {
+			if (el.parentElement!.closest('li, blockquote, tr') || el.matches('.fine')) continue;
+			const copy = el.cloneNode(true) as HTMLElement;
+			copy.querySelectorAll('label, button').forEach((n) => n.remove());
+			const cells = [...copy.querySelectorAll('th, td')].map((c) => c.textContent!.trim());
+			const text = (cells.length ? cells.join('. ') : copy.textContent!).trim();
+			if (!text) continue;
+			const starts = el.tagName === 'H2';
+			if (starts && /^sources$/i.test(text)) break;
+			if (starts) section = text;
+			blocks.push({ el, text: say(text), section, starts });
+		}
+
+		const bar = $('.ra-bar');
+		const toggle = $<HTMLButtonElement>('[data-act="toggle"]');
+		const speed = $<HTMLSelectElement>('[data-speed]');
+		const voice = $<HTMLSelectElement>('[data-voice]');
+
+		const PREFS = 'read-aloud-v1';
+		let prefs: { speed?: string; voice?: string } = {};
+		try {
+			prefs = JSON.parse(localStorage.getItem(PREFS) || '{}') || {};
+		} catch {}
+		if (prefs.speed) speed.value = prefs.speed;
+		if (!speed.value) speed.value = '1';
+
+		const english = () => synth.getVoices().filter((v) => /^en/i.test(v.lang));
+		const listVoices = () => {
+			const found = english();
+			voice.replaceChildren(
+				new Option('Default', ''),
+				...found.map((v) => new Option(`${v.name} (${v.lang.replace('_', '-')})`, v.voiceURI)),
+			);
+			voice.value = found.some((v) => v.voiceURI === prefs.voice) ? prefs.voice! : '';
+		};
+		listVoices();
+		synth.addEventListener?.('voiceschanged', listVoices);
+
+		let at = 0;
+		let state: 'off' | 'playing' | 'paused' = 'off';
+		let run = 0; // Changes on every stop or jump, so events from old speech are ignored.
+		let current: SpeechSynthesisUtterance | null = null; // Held so it isn't garbage collected.
+
+		// Keep the phone awake while reading; most phones stop speech when they lock.
+		let lock: { release(): Promise<void> } | null = null;
+		const wake = async (on: boolean) => {
+			try {
+				if (on && !lock) lock = await (navigator as any).wakeLock?.request('screen');
+				if (state !== 'playing') {
+					await lock?.release();
+					lock = null;
+				}
+			} catch {
+				lock = null;
+			}
+		};
+
+		const show = () => {
+			const on = state !== 'off';
+			bar.hidden = !on;
+			document.body.classList.toggle('ra-on', on);
+			toggle.textContent = state === 'playing' ? 'Pause' : 'Resume';
+			$('[data-now]').textContent = blocks[at].section;
+			blocks.forEach((b, i) => b.el.classList.toggle('ra-here', on && i === at));
+		};
+		const follow = () => {
+			const box = blocks[at].el.getBoundingClientRect();
+			if (box.top < 70 || box.bottom > innerHeight - 130) {
+				blocks[at].el.scrollIntoView({ block: 'center' });
+			}
+		};
+		const halt = () => {
+			run++;
+			const busy = synth.speaking || synth.pending;
+			synth.cancel();
+			return busy;
+		};
+		const speak = () => {
+			const mine = run;
+			const u = (current = new SpeechSynthesisUtterance(blocks[at].text));
+			const chosen = english().find((v) => v.voiceURI === voice.value);
+			if (chosen) u.voice = chosen;
+			u.lang = chosen?.lang ?? 'en-US';
+			u.rate = Number(speed.value);
+			u.onend = () => {
+				if (mine !== run) return;
+				if (at + 1 < blocks.length) {
+					at++;
+					show();
+					follow();
+					speak();
+				} else stop();
+			};
+			u.onerror = (e) => {
+				if (mine !== run || e.error === 'canceled' || e.error === 'interrupted') return;
+				stop();
+				tell("Reading aloud didn't start. Check that a text-to-speech voice is installed on this device.");
+			};
+			synth.speak(u);
+		};
+		const play = (from: number) => {
+			tell('');
+			const busy = halt();
+			at = from;
+			state = 'playing';
+			show();
+			follow();
+			wake(true);
+			const mine = run;
+			// Some phones drop speech that starts in the same instant as a cancel.
+			if (busy) setTimeout(() => mine === run && speak(), 80);
+			else speak();
+		};
+		// Built-in pause is unreliable on Android, so pausing stops and resuming
+		// starts again from the beginning of the current line.
+		const pause = () => {
+			halt();
+			state = 'paused';
+			show();
+			wake(false);
+		};
+		const stop = () => {
+			halt();
+			state = 'off';
+			at = 0;
+			show();
+			wake(false);
+		};
+		const starts = blocks.flatMap((b, i) => (b.starts ? [i] : []));
+		const jump = (to: number | undefined) => {
+			if (to === undefined) return;
+			if (state === 'playing') play(to);
+			else {
+				at = to;
+				show();
+				follow();
+			}
+		};
+
+		const acts: Record<string, () => void> = {
+			start: () => play(0),
+			toggle: () => (state === 'playing' ? pause() : play(at)),
+			stop,
+			skip: () => jump(starts.find((i) => i > at)),
+			// Like a music player: first press restarts the section, next goes back one.
+			back: () => {
+				const before = starts.filter((i) => i <= at);
+				jump(before.at(-1) === at ? (before.at(-2) ?? 0) : before.at(-1));
+			},
+		};
+		root.addEventListener('click', (e) => {
+			const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+			if (act) acts[act]();
+		});
+
+		const remember = () => {
+			prefs = { speed: speed.value, voice: voice.value };
+			try {
+				localStorage.setItem(PREFS, JSON.stringify(prefs));
+			} catch {}
+			if (state === 'playing') play(at);
+		};
+		speed.addEventListener('change', remember);
+		voice.addEventListener('change', remember);
+
+		// A Listen button on each section, to start reading from there.
+		for (const i of starts.slice(1)) {
+			const b = document.createElement('button');
+			b.type = 'button';
+			b.className = 'ra-listen';
+			b.textContent = 'Listen';
+			b.setAttribute('aria-label', `Listen from ${blocks[i].section}`);
+			b.addEventListener('click', () => play(i));
+			blocks[i].el.append(b);
+		}
+
+		window.addEventListener('pagehide', () => state !== 'off' && stop());
+		document.addEventListener('visibilitychange', () => {
+			if (document.visibilityState === 'visible' && state === 'playing') {
+				lock = null;
+				wake(true);
+			}
+		});
+	}
+</script>
