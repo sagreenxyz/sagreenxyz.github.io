@@ -1,0 +1,42 @@
+---
+// Foundation cards for the checklist post.
+import { foundations } from '../../data/learning-path';
+---
+
+<ul class="found">
+	{foundations.map((f) => (
+		<li>
+			<a href={f.href}>
+				<strong>{f.title}</strong>
+				<span>{f.summary}</span>
+				<span>Prepares you for {f.count} conditions</span>
+			</a>
+		</li>
+	))}
+</ul>
+
+<style>
+	.found {
+		padding: 0;
+		list-style: none;
+	}
+	a {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 16px;
+		color: var(--muted);
+		font-size: 0.97rem;
+		text-decoration: none;
+		background: var(--panel);
+		border: 1px solid var(--line);
+	}
+	a:hover {
+		color: var(--muted);
+		border-color: var(--accent);
+	}
+	strong {
+		font-size: 1.2rem;
+		color: var(--ink);
+	}
+</style>

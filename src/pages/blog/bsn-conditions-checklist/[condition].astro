@@ -8,6 +8,7 @@ import FormattedDate from '../../../components/FormattedDate.astro';
 import Header from '../../../components/Header.astro';
 import ReadAloud from '../../../components/ReadAloud.astro';
 import { areas, aspectPrompts, aspects, everyCondition } from '../../../data/bsn-conditions';
+import { readFirst } from '../../../data/learning-path';
 
 export async function getStaticPaths() {
 	const notes = await getCollection('conditions');
@@ -56,6 +57,7 @@ const Content = rendered?.Content;
 const description =
 	note?.data.description ?? `Study page for ${condition.name}, from the BSN conditions checklist.`;
 const { prev, next } = order.all;
+const before = readFirst(condition.slug);
 ---
 
 <!doctype html>
@@ -83,6 +85,14 @@ const { prev, next } = order.all;
 					</p>
 				)}
 				<p class="progress" aria-live="polite" data-progress></p>
+				{before.map((f) => (
+					<p class="first" data-first={f.slug}>
+						<b>Read first: <a href={`${f.href}?from=${condition.slug}`}>{f.title}</a></b>
+						{' '}<span data-first-done></span>
+						<br />
+						{f.why}
+					</p>
+				))}
 				<ReadAloud target=".cond" />
 
 				<div class="prose">
@@ -151,6 +161,16 @@ const { prev, next } = order.all;
 	.progress {
 		margin: 16px 0 24px;
 		color: var(--muted);
+	}
+	.first {
+		margin: 0 0 24px;
+		padding: 12px 16px;
+		border-left: 3px solid var(--accent);
+		background: var(--panel);
+	}
+	.first a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 	.pending {
 		padding: 14px 16px;
@@ -244,6 +264,10 @@ const { prev, next } = order.all;
 		boxes.forEach((box, i) => (box.checked = !!(mask & (1 << i))));
 		const done = boxes.filter((b) => b.checked).length;
 		page.querySelector('[data-progress]')!.textContent = `${done} of ${aspects.length} learned`;
+		page.querySelectorAll<HTMLElement>('[data-first]').forEach((p) => {
+			const learned = load()[`foundation/${p.dataset.first}`];
+			p.querySelector('[data-first-done]')!.textContent = learned ? '✓ learned' : '';
+		});
 	};
 	aspects.forEach((name, i) => {
 		const heading = [...page.querySelectorAll('.prose h2')].find((h) => h.firstChild!.textContent!.trim() === name)!;
@@ -271,6 +295,9 @@ const { prev, next } = order.all;
 	const order = JSON.parse(page.dataset.order!);
 	const course = new URLSearchParams(location.search).get('course') || '';
 	if (course && course !== 'all' && order[course]) {
+		page.querySelectorAll<HTMLAnchorElement>('[data-first] a').forEach((a) => {
+			a.search += `&course=${course}`;
+		});
 		page.querySelectorAll<HTMLAnchorElement>('[data-back]').forEach((a) => {
 			a.href = `${list}?course=${course}#c-${slug}`;
 			a.textContent = `← Back to the ${course} checklist`;

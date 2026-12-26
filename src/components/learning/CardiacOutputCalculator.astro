@@ -1,0 +1,147 @@
+---
+// Teaching calculator: heart rate and ventricle volumes in, output out.
+// The script is inline because the blog layout renders post bodies twice.
+const presets = [
+	{ name: 'Healthy, at rest', hr: 70, edv: 120, esv: 50, say: 'A normal rate and a normal squeeze give a normal output.' },
+	{ name: 'Blood loss', hr: 120, edv: 75, esv: 35, say: 'Preload is low, so each beat is small. The fast rate is holding output up. That is why tachycardia is an early warning and a normal blood pressure can fool you.' },
+	{ name: 'Weak ventricle', hr: 95, edv: 200, esv: 145, say: 'Ejection fraction is low, but the big, stretched ventricle and a faster rate keep output near normal at rest. The reserve is gone, so symptoms show up with activity.' },
+	{ name: 'Stiff ventricle', hr: 85, edv: 80, esv: 32, say: 'Ejection fraction is normal, but the ventricle holds too little blood, so each beat is small. A normal ejection fraction does not rule out heart failure.' },
+	{ name: 'Very fast rhythm', hr: 170, edv: 60, esv: 35, say: 'There is no time to fill. Stroke volume falls so far that the fast rate no longer helps.' },
+];
+---
+
+<div class="calc" id="co-calc" data-presets={JSON.stringify(presets)}>
+	<div class="chips" role="group" aria-label="Examples">
+		{presets.map((p, i) => <button type="button" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>{p.name}</button>)}
+	</div>
+	<label>Heart rate <output data-o="hr">70</output><input type="range" data-k="hr" min="30" max="200" value="70" /></label>
+	<label>Volume when full (EDV) <output data-o="edv">120</output><input type="range" data-k="edv" min="40" max="240" value="120" /></label>
+	<label>Volume left after the beat (ESV) <output data-o="esv">50</output><input type="range" data-k="esv" min="15" max="200" value="50" /></label>
+	<dl>
+		<div><dt>Stroke volume</dt><dd data-r="sv">70 mL</dd></div>
+		<div><dt>Ejection fraction</dt><dd data-r="ef">58%</dd></div>
+		<div class="big"><dt>Cardiac output</dt><dd data-r="co">4.9 L/min</dd></div>
+	</dl>
+	<div class="say" aria-live="polite" data-say>{presets[0].say}</div>
+</div>
+
+<style>
+	.calc {
+		margin: 0 0 28px;
+		padding: 16px;
+		background: var(--panel);
+		border: 1px solid var(--line);
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 16px;
+	}
+	button {
+		min-height: 42px;
+		padding: 0 12px;
+		font: 500 0.95rem var(--sans);
+		color: var(--accent);
+		background: none;
+		border: 1px solid var(--accent);
+		cursor: pointer;
+	}
+	button[aria-pressed='true'] {
+		color: var(--on-accent);
+		background: var(--accent);
+	}
+	label {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		margin-bottom: 8px;
+	}
+	label output {
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	input {
+		grid-column: 1 / -1;
+		width: 100%;
+		height: 34px;
+		margin: 0;
+		accent-color: var(--accent);
+	}
+	dl {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px 16px;
+		margin: 12px 0;
+		padding-top: 14px;
+		border-top: 1px solid var(--line);
+	}
+	dl div {
+		min-width: 0;
+	}
+	dt {
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+	dd {
+		margin: 0;
+		font-size: 1.3rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	.big {
+		grid-column: 1 / -1;
+	}
+	.big dd {
+		font-size: 1.9rem;
+		color: var(--accent);
+	}
+	.say {
+		min-height: 7em;
+	}
+</style>
+
+<script is:inline>
+	(() => {
+		const root = document.getElementById('co-calc');
+		const presets = JSON.parse(root.dataset.presets);
+		const input = Object.fromEntries([...root.querySelectorAll('input')].map((i) => [i.dataset.k, i]));
+		const put = (k, v) => (root.querySelector(`[data-r="${k}"]`).textContent = v);
+		const chips = [...root.querySelectorAll('button')];
+		const draw = (text) => {
+			const hr = +input.hr.value;
+			const edv = +input.edv.value;
+			const esv = +input.esv.value;
+			for (const k in input) root.querySelector(`[data-o="${k}"]`).textContent = input[k].value;
+			const sv = edv - esv;
+			const co = (hr * sv) / 1000;
+			put('sv', `${sv} mL`);
+			put('ef', `${Math.round((sv / edv) * 100)}%`);
+			put('co', `${co.toFixed(1)} L/min`);
+			root.querySelector('[data-say]').textContent =
+				text ||
+				(co < 4
+					? 'Output is below the usual resting range of 4 to 8 liters per minute.'
+					: co > 8
+						? 'Output is above the usual resting range, as in exercise, fever or early sepsis.'
+						: 'Output is within the usual resting range of 4 to 8 liters per minute.');
+		};
+		chips.forEach((chip) =>
+			chip.addEventListener('click', () => {
+				const p = presets[chip.dataset.i];
+				for (const k in input) input[k].value = p[k];
+				chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+				draw(p.say);
+			}),
+		);
+		root.addEventListener('input', (e) => {
+			// The heart can't eject more than it holds, so keep the two volumes apart.
+			if (+input.esv.value > input.edv.value - 5) {
+				if (e.target === input.esv) input.edv.value = +input.esv.value + 5;
+				else input.esv.value = input.edv.value - 5;
+			}
+			chips.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+			draw();
+		});
+		draw(presets[0].say);
+	})();
+</script>

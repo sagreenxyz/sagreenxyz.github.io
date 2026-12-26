@@ -1,0 +1,136 @@
+---
+// The study path that follows a foundation post: stages in order, each condition
+// with the reason it depends on this concept. Also handles "Back to <condition>".
+import { foundations } from '../../data/learning-path';
+interface Props {
+	slug: string;
+}
+const { slug } = Astro.props;
+const foundation = foundations.find((f) => f.slug === slug);
+if (!foundation) throw new Error(`No learning path for foundation: ${slug}`);
+const list = '/blog/bsn-conditions-checklist/';
+const aspectCount = 8;
+---
+
+<section class="path" id="learning-path" data-self={foundation.href}>
+	<h2>Where this leads</h2>
+	<p>
+		{foundation.title} is the groundwork for {foundation.count} conditions on the checklist. Work through the
+		stages in order, because each one builds on the last.
+	</p>
+	<ol class="stages">
+		{foundation.stages.map((s) => (
+			<li>
+				<h3>{s.name}</h3>
+				<ul>
+					{s.leads.map((l) => (
+						<li>
+							<a href={`${list}${l.slug}/`} data-lead={l.id}>{l.name}</a>
+							<span class="done" data-done></span>
+							<p>{l.why}</p>
+						</li>
+					))}
+				</ul>
+			</li>
+		))}
+	</ol>
+	<p><a href={list}>Open the full checklist</a></p>
+</section>
+
+<style>
+	.path {
+		padding: 28px 0 48px;
+		border-top: 1px solid var(--line);
+	}
+	.stages {
+		margin: 24px 0;
+		padding: 0;
+		list-style: none;
+		counter-reset: stage;
+	}
+	.stages > li {
+		counter-increment: stage;
+		position: relative;
+		padding: 0 0 26px 44px;
+		border-left: 1px solid var(--line);
+		margin-left: 15px;
+	}
+	.stages > li:last-child {
+		border-left-color: transparent;
+	}
+	.stages > li::before {
+		content: counter(stage);
+		position: absolute;
+		left: -16px;
+		top: -3px;
+		display: grid;
+		place-items: center;
+		width: 31px;
+		height: 31px;
+		font-weight: 600;
+		color: var(--on-accent);
+		background: var(--accent);
+		border-radius: 50%;
+	}
+	.stages ul {
+		padding: 0;
+		margin: 10px 0 0;
+		list-style: none;
+	}
+	.stages ul li {
+		padding: 10px 0;
+		border-top: 1px solid var(--line-soft);
+	}
+	.stages a {
+		font-weight: 500;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.stages p {
+		margin: 2px 0 0;
+		color: var(--muted);
+		font-size: 0.97rem;
+	}
+	.done {
+		margin-left: 8px;
+		font-size: 0.9rem;
+		color: var(--muted);
+	}
+</style>
+
+<script define:vars={{ aspectCount, known: Object.fromEntries(foundation.stages.flatMap((s) => s.leads.map((l) => [l.slug, l.name]))) }}>
+	const path = document.querySelector('.path');
+	const paint = () => {
+		let state = {};
+		try {
+			state = JSON.parse(localStorage.getItem('bsn-checklist-v1') || '{}') || {};
+		} catch {}
+		path.querySelectorAll('[data-lead]').forEach((a) => {
+			const mask = state[a.dataset.lead] || 0;
+			let n = 0;
+			for (let i = 0; i < aspectCount; i++) if (mask & (1 << i)) n++;
+			a.nextElementSibling.textContent = n ? `${n} of ${aspectCount} learned` : '';
+		});
+	};
+	paint();
+	window.addEventListener('pageshow', (e) => e.persisted && paint());
+
+	// Arrived from a condition's "Read first" link: offer the way back to it.
+	const params = new URLSearchParams(location.search);
+	const from = params.get('from');
+	if (from && known[from]) {
+		const course = params.get('course');
+		const back = (host, where) => {
+			const p = document.createElement('p');
+			const a = document.createElement('a');
+			a.href = `/blog/bsn-conditions-checklist/${from}/${course ? `?course=${encodeURIComponent(course)}` : ''}`;
+			a.textContent = `← Back to ${known[from]}`;
+			a.style.cssText = 'display:inline-block;padding:10px 0;font-weight:500';
+			a.dataset.return = '';
+			p.append(a);
+			host[where](p);
+		};
+		back(document.querySelector('.post-head'), 'prepend');
+		back(path, 'prepend');
+	}
+</script>

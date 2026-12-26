@@ -1,0 +1,54 @@
+---
+// Shown above a foundation post: a way back to the page the reader came from,
+// and a "learned" box that dependent condition pages can see.
+interface Props {
+	slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<div class="ftop" data-foundation={slug}>
+	<label><input type="checkbox" /> I've learned this</label>
+</div>
+
+<style>
+	.ftop {
+		margin: 0 0 20px;
+	}
+	label {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		cursor: pointer;
+	}
+	input {
+		width: 20px;
+		height: 20px;
+		accent-color: var(--accent);
+	}
+</style>
+
+<script>
+	const KEY = 'bsn-checklist-v1';
+	const root = document.querySelector<HTMLElement>('.ftop')!;
+	const box = root.querySelector('input')!;
+	const id = `foundation/${root.dataset.foundation}`;
+	const load = (): Record<string, number> => {
+		try {
+			return JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+		} catch {
+			return {};
+		}
+	};
+	const paint = () => (box.checked = !!load()[id]);
+	box.addEventListener('change', () => {
+		const state = load();
+		state[id] = box.checked ? 1 : 0;
+		try {
+			localStorage.setItem(KEY, JSON.stringify(state));
+		} catch {}
+	});
+	paint();
+	window.addEventListener('pageshow', (e) => e.persisted && paint());
+</script>

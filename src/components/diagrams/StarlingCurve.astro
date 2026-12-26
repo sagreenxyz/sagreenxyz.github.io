@@ -1,0 +1,61 @@
+<figure class="fs">
+	<svg viewBox="0 0 360 236" role="img" aria-labelledby="fs-t fs-d">
+		<title id="fs-t">Frank-Starling curves</title>
+		<desc id="fs-d">As preload rises, stroke volume rises and then levels off. A failing heart's curve is lower and flatter, so extra volume adds congestion with little gain in stroke volume.</desc>
+		<path class="axis" d="M34 12V200H350"></path>
+		<path class="ok" d="M34 200C80 90 130 46 200 40S310 38 344 38"></path>
+		<path class="bad" d="M34 200C90 150 140 128 210 124S310 126 344 130"></path>
+		<text x="246" y="30">Healthy heart</text>
+		<text class="badt" x="246" y="116">Failing heart</text>
+		<text class="m" x="192" y="224">Preload (filling) →</text>
+		<text class="m" transform="translate(20 106) rotate(-90)">Stroke volume →</text>
+	</svg>
+	<figcaption>
+		More filling gives a stronger beat, up to a point. In a failing heart the curve is lower and flat, so extra
+		fluid backs up instead of moving forward. Drawn to show the shape, not exact values.
+	</figcaption>
+</figure>
+
+<style>
+	.fs {
+		max-width: 520px;
+		margin: 0 auto 28px;
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	path {
+		fill: none;
+		stroke-width: 2.5;
+	}
+	.axis {
+		stroke: var(--soft);
+		stroke-width: 1;
+	}
+	.ok {
+		stroke: var(--ink);
+	}
+	.bad {
+		stroke: var(--accent);
+		stroke-dasharray: 7 5;
+	}
+	text {
+		font: 600 14px var(--sans);
+		text-anchor: middle;
+		fill: var(--ink);
+	}
+	.badt {
+		fill: var(--accent);
+	}
+	.m {
+		font-weight: 400;
+		fill: var(--muted);
+	}
+	figcaption {
+		margin-top: 8px;
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+</style>

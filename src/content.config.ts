@@ -14,6 +14,9 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			// Slug of a learning path in src/data/learning-path.ts. Adds the read-aloud
+			// player, a "learned" box and the study path to the post.
+			foundation: z.string().optional(),
 		}),
 });
 

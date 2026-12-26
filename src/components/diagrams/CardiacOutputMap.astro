@@ -1,0 +1,79 @@
+<figure class="com">
+	<svg viewBox="0 0 360 300" role="img" aria-labelledby="com-t com-d">
+		<title id="com-t">What sets cardiac output</title>
+		<desc id="com-d">Cardiac output equals heart rate times stroke volume. Stroke volume depends on preload, contractility and afterload.</desc>
+		<g class="wire">
+			<path d="M180 62V84M86 104V84H274V104"></path>
+			<path d="M274 164V194M58 214V194H302V214M180 194V214"></path>
+		</g>
+		<rect class="top" x="90" y="8" width="180" height="54"></rect>
+		<text class="on b" x="180" y="31">Cardiac output</text>
+		<text class="on" x="180" y="50">4–8 L per minute</text>
+		<rect x="12" y="104" width="148" height="60"></rect>
+		<text class="b" x="86" y="130">Heart rate</text>
+		<text x="86" y="150">beats per minute</text>
+		<text class="x" x="180" y="142">×</text>
+		<rect x="200" y="104" width="148" height="60"></rect>
+		<text class="b" x="274" y="130">Stroke volume</text>
+		<text x="274" y="150">mL per beat</text>
+		<rect x="4" y="214" width="108" height="78"></rect>
+		<text class="b" x="58" y="240">Preload</text>
+		<text x="58" y="260">stretch before</text>
+		<text x="58" y="276">the squeeze</text>
+		<rect x="126" y="214" width="108" height="78"></rect>
+		<text class="b" x="180" y="240">Contractility</text>
+		<text x="180" y="260">strength of</text>
+		<text x="180" y="276">the squeeze</text>
+		<rect x="248" y="214" width="108" height="78"></rect>
+		<text class="b" x="302" y="240">Afterload</text>
+		<text x="302" y="260">resistance to</text>
+		<text x="302" y="276">the squeeze</text>
+	</svg>
+	<figcaption>One rate and three forces decide how much blood reaches the body.</figcaption>
+</figure>
+
+<style>
+	.com {
+		max-width: 520px;
+		margin: 0 auto 28px;
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	rect {
+		fill: var(--panel);
+		stroke: var(--line);
+	}
+	.top {
+		fill: var(--accent);
+		stroke: none;
+	}
+	.wire path {
+		fill: none;
+		stroke: var(--soft);
+	}
+	text {
+		font: 13px var(--sans);
+		text-anchor: middle;
+		fill: var(--muted);
+	}
+	.b {
+		font-size: 15px;
+		font-weight: 600;
+		fill: var(--ink);
+	}
+	.on {
+		fill: var(--on-accent);
+	}
+	.x {
+		font-size: 24px;
+		fill: var(--ink);
+	}
+	figcaption {
+		margin-top: 8px;
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+</style>
