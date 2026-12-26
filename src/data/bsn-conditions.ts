@@ -16,13 +16,13 @@ export const aspects = [
 const raw: Record<string, Record<string, string>> = {
 	'Adult health (med-surg)': {
 		'Cardiovascular: coronary and pump':
-			'Hypertension; Hypertensive crisis; Hyperlipidemia; Coronary artery disease; Stable angina; Unstable angina; NSTEMI; STEMI; Left-sided heart failure; Right-sided heart failure; Pulmonary edema; Cardiomyopathy',
+			'Hypertension; Hypertensive crisis; Hyperlipidemia; Coronary artery disease; Stable angina; Unstable angina; NSTEMI; STEMI; Left-sided heart failure; Right-sided heart failure; Pulmonary edema; Cardiomyopathy; Atherosclerosis; Resistant hypertension; Acute decompensated heart failure; Sudden cardiac death',
 		'Cardiovascular: rhythm':
 			'Atrial fibrillation; Atrial flutter; Supraventricular tachycardia (SVT); Bradycardia; Heart blocks; Ventricular tachycardia; Ventricular fibrillation; Asystole; Pulseless electrical activity (PEA)',
 		'Cardiovascular: valve and inflammatory':
-			'Aortic stenosis; Aortic regurgitation; Mitral stenosis; Mitral regurgitation; Endocarditis; Myocarditis; Pericarditis; Cardiac tamponade; Rheumatic heart disease',
+			'Aortic stenosis; Aortic regurgitation; Mitral stenosis; Mitral regurgitation; Endocarditis; Myocarditis; Pericarditis; Cardiac tamponade; Rheumatic heart disease; Constrictive pericarditis; Tricuspid valve disease; Pulmonic valve disease',
 		'Cardiovascular: vascular':
-			"Peripheral artery disease; Chronic venous insufficiency; Venous ulcers; Arterial ulcers; Deep vein thrombosis (DVT); Aortic aneurysm; Aortic dissection; Raynaud's phenomenon; Buerger's disease; Varicose veins",
+			"Peripheral artery disease; Chronic venous insufficiency; Venous ulcers; Arterial ulcers; Deep vein thrombosis (DVT); Aortic aneurysm; Aortic dissection; Raynaud's phenomenon; Buerger's disease; Varicose veins; Acute arterial ischemia",
 		'Respiratory: upper airway':
 			'Rhinitis; Sinusitis; Pharyngitis; Epistaxis; Obstructive sleep apnea; Laryngeal cancer; Common cold (acute viral rhinopharyngitis); Laryngitis; Deviated septum; Nasal fracture; Nasal and sinus obstruction; Head and neck cancer',
 		'Respiratory: obstructive':
@@ -34,19 +34,19 @@ const raw: Record<string, Record<string, string>> = {
 		'Neurologic: vascular and acute':
 			'Transient ischemic attack (TIA); Ischemic stroke; Hemorrhagic stroke; Subarachnoid hemorrhage; Cerebral aneurysm; Concussion; Traumatic brain injury; Epidural hematoma; Subdural hematoma; Increased intracranial pressure; Brain tumor',
 		'Neurologic: spinal':
-			'Spinal cord injury; Autonomic dysreflexia; Herniated disc; Cauda equina syndrome',
+			'Spinal cord injury; Autonomic dysreflexia; Herniated disc; Cauda equina syndrome; Spinal shock; Incomplete spinal cord syndromes; Neurogenic bladder and bowel; Spinal cord tumors',
 		'Neurologic: chronic and degenerative':
-			"Epilepsy and seizures; Migraine; Parkinson's disease; Multiple sclerosis; Amyotrophic lateral sclerosis (ALS); Myasthenia gravis; Huntington's disease; Alzheimer's disease; Other dementias; Cluster headache; Tension-type headache; Restless legs syndrome",
+			"Epilepsy and seizures; Migraine; Parkinson's disease; Multiple sclerosis; Amyotrophic lateral sclerosis (ALS); Myasthenia gravis; Huntington's disease; Alzheimer's disease; Other dementias; Cluster headache; Tension-type headache; Restless legs syndrome; Status epilepticus; Narcolepsy; Cholinergic crisis",
 		'Neurologic: infectious and peripheral':
-			"Meningitis; Encephalitis; Guillain-Barré syndrome; Bell's palsy; Trigeminal neuralgia; Peripheral neuropathy",
+			"Meningitis; Encephalitis; Guillain-Barré syndrome; Bell's palsy; Trigeminal neuralgia; Peripheral neuropathy; Chronic inflammatory demyelinating polyneuropathy (CIDP); Tetanus",
 		'Endocrine: diabetes':
 			'Type 1 diabetes; Type 2 diabetes; Hypoglycemia; Diabetic ketoacidosis (DKA); Hyperosmolar hyperglycemic state (HHS); Diabetic neuropathy; Diabetic nephropathy; Diabetic retinopathy; Diabetic foot ulcers',
 		'Endocrine: thyroid and parathyroid':
-			"Hypothyroidism; Myxedema coma; Hyperthyroidism; Graves' disease; Thyroid storm; Thyroid cancer; Hypoparathyroidism; Hyperparathyroidism",
+			"Hypothyroidism; Myxedema coma; Hyperthyroidism; Graves' disease; Thyroid storm; Thyroid cancer; Hypoparathyroidism; Hyperparathyroidism; Goiter; Thyroiditis; Multiple endocrine neoplasia (MEN)",
 		'Endocrine: adrenal, pituitary and metabolic':
 			"Cushing's syndrome; Addison's disease; Adrenal crisis; Pheochromocytoma; Hyperaldosteronism; Acromegaly; SIADH; Diabetes insipidus; Obesity; Metabolic syndrome",
 		'Renal and urinary':
-			'Cystitis; Pyelonephritis; Urosepsis; Kidney stones; Hydronephrosis; Glomerulonephritis; Nephrotic syndrome; Polycystic kidney disease; Acute kidney injury; Chronic kidney disease; End-stage renal disease; Urinary incontinence; Urinary retention; Bladder cancer; Kidney cancer',
+			'Cystitis; Pyelonephritis; Urosepsis; Kidney stones; Hydronephrosis; Glomerulonephritis; Nephrotic syndrome; Polycystic kidney disease; Acute kidney injury; Chronic kidney disease; End-stage renal disease; Urinary incontinence; Urinary retention; Bladder cancer; Kidney cancer; Urethritis; Interstitial cystitis (bladder pain syndrome); Urinary tract obstruction; Renal trauma; Renal vascular problems; Overactive bladder',
 		'GI: upper':
 			"GERD; Hiatal hernia; Barrett's esophagus; Achalasia; Gastritis; Peptic ulcer disease; Upper GI bleed; Dumping syndrome; Esophageal cancer; Gastric cancer; Nausea and vomiting; Oral inflammation and infections; Oral cancer; Esophagitis",
 		'GI: lower':
@@ -54,15 +54,15 @@ const raw: Record<string, Record<string, string>> = {
 		'GI: liver, gallbladder, pancreas and nutrition':
 			'Viral hepatitis (A through E); Fatty liver disease; Cirrhosis; Ascites; Esophageal varices; Hepatic encephalopathy; Liver cancer; Gallstones; Cholecystitis; Acute pancreatitis; Chronic pancreatitis; Pancreatic cancer; Malnutrition; Refeeding syndrome; Drug- and chemical-induced liver disease',
 		Musculoskeletal:
-			"Sprains and strains; Rotator cuff injury; Carpal tunnel syndrome; Low back pain; Fractures; Hip fracture; Compartment syndrome; Fat embolism syndrome; Amputation; Osteoarthritis; Osteoporosis; Gout; Osteomyelitis; Paget's disease of bone; Bone cancer; Fibromyalgia",
+			"Sprains and strains; Rotator cuff injury; Carpal tunnel syndrome; Low back pain; Fractures; Hip fracture; Compartment syndrome; Fat embolism syndrome; Amputation; Osteoarthritis; Osteoporosis; Gout; Osteomyelitis; Paget's disease of bone; Bone cancer; Fibromyalgia; Osteomalacia; Spinal stenosis; Neck pain; Common foot problems; Septic arthritis; Ankylosing spondylitis; Psoriatic arthritis; Reactive arthritis; Polymyositis and dermatomyositis; Myofascial pain syndrome; Systemic exertion intolerance disease",
 		'Hematologic: anemias':
-			'Iron deficiency anemia; B12 deficiency (pernicious) anemia; Folate deficiency anemia; Aplastic anemia; Hemolytic anemia; Anemia of chronic disease; Sickle cell disease and crisis; Thalassemia',
+			'Iron deficiency anemia; B12 deficiency (pernicious) anemia; Folate deficiency anemia; Aplastic anemia; Hemolytic anemia; Anemia of chronic disease; Sickle cell disease and crisis; Thalassemia; Blood-loss anemia',
 		'Hematologic: bleeding, clotting and other':
-			'Polycythemia vera; Hemophilia; Von Willebrand disease; Immune thrombocytopenia (ITP); Thrombotic thrombocytopenic purpura (TTP); Heparin-induced thrombocytopenia (HIT); Disseminated intravascular coagulation (DIC); Neutropenia; Transfusion reactions',
+			'Polycythemia vera; Hemophilia; Von Willebrand disease; Immune thrombocytopenia (ITP); Thrombotic thrombocytopenic purpura (TTP); Heparin-induced thrombocytopenia (HIT); Disseminated intravascular coagulation (DIC); Neutropenia; Transfusion reactions; Hemochromatosis; Myelodysplastic syndrome; Spleen disorders',
 		'Oncologic: cancers':
 			'Acute leukemias; Chronic leukemias; Hodgkin lymphoma; Non-Hodgkin lymphoma; Multiple myeloma; Breast cancer; Prostate cancer',
 		'Oncologic: emergencies':
-			'Tumor lysis syndrome; Superior vena cava syndrome; Malignant spinal cord compression; Hypercalcemia of malignancy; Febrile neutropenia',
+			'Tumor lysis syndrome; Superior vena cava syndrome; Malignant spinal cord compression; Hypercalcemia of malignancy; Febrile neutropenia; Chemotherapy extravasation',
 		Immune:
 			"Allergic reactions; Anaphylaxis; Latex allergy; Systemic lupus erythematosus; Rheumatoid arthritis; Scleroderma; Sjögren's syndrome; Transplant rejection; Graft-versus-host disease; Autoimmune disorders; Immunodeficiency disorders",
 		Infectious:
@@ -85,7 +85,7 @@ const raw: Record<string, Record<string, string>> = {
 		'Acid-base':
 			'Metabolic acidosis; Metabolic alkalosis; Respiratory acidosis; Respiratory alkalosis',
 		Perioperative:
-			'Malignant hyperthermia; Postoperative hemorrhage; Postoperative atelectasis; Postoperative ileus; Surgical site infection; Wound dehiscence; Evisceration',
+			'Malignant hyperthermia; Postoperative hemorrhage; Postoperative atelectasis; Postoperative ileus; Surgical site infection; Wound dehiscence; Evisceration; Emergence delirium; Postoperative temperature problems; Postoperative urinary retention; Postoperative nausea and vomiting',
 	},
 	'Critical care and emergency': {
 		Shock: 'Hypovolemic shock; Cardiogenic shock; Septic shock; Anaphylactic shock; Neurogenic shock; Obstructive shock',
@@ -174,6 +174,33 @@ const courseLists: Record<string, string[]> = {
 		"Exophthalmos; Tinnitus; Jaundice; Cyanosis; Erythema; Petechiae; Ecchymosis; Hematoma",
 		"Skin tenting; Acute pain; Nociceptive pain; Neuropathic pain; Acute inflammation; Chronic inflammation; Fever; Impaired wound healing",
 		"Penile cancer; Hydrocele; Hypogonadism; Male infertility; Salicylate (aspirin) toxicity",
+		"Diverticulitis; Anaphylaxis",
+	],
+	D446: [
+		"Malignant hyperthermia; Postoperative hemorrhage; Postoperative atelectasis; Postoperative ileus; Surgical site infection; Wound dehiscence; Evisceration",
+		"Hypertension; Hypertensive crisis; Hyperlipidemia; Coronary artery disease; Stable angina; Unstable angina; NSTEMI; STEMI; Left-sided heart failure; Right-sided heart failure; Cardiomyopathy",
+		"Aortic stenosis; Aortic regurgitation; Mitral stenosis; Mitral regurgitation; Endocarditis; Myocarditis; Pericarditis; Cardiac tamponade; Rheumatic heart disease; Rheumatic fever",
+		"Peripheral artery disease; Chronic venous insufficiency; Deep vein thrombosis (DVT); Aortic aneurysm; Aortic dissection; Raynaud's phenomenon; Buerger's disease; Varicose veins",
+		"Type 1 diabetes; Type 2 diabetes; Hypoglycemia; Diabetic ketoacidosis (DKA); Hyperosmolar hyperglycemic state (HHS); Diabetic neuropathy; Diabetic nephropathy; Diabetic retinopathy; Diabetic foot ulcers",
+		"Hypothyroidism; Myxedema coma; Hyperthyroidism; Graves' disease; Thyroid storm; Thyroid cancer; Hypoparathyroidism; Hyperparathyroidism",
+		"Cushing's syndrome; Addison's disease; Adrenal crisis; Pheochromocytoma; Hyperaldosteronism; Acromegaly; SIADH; Diabetes insipidus",
+		"Iron deficiency anemia; B12 deficiency (pernicious) anemia; Folate deficiency anemia; Aplastic anemia; Hemolytic anemia; Anemia of chronic disease; Sickle cell disease and crisis; Thalassemia",
+		"Polycythemia vera; Hemophilia; Von Willebrand disease; Immune thrombocytopenia (ITP); Thrombotic thrombocytopenic purpura (TTP); Heparin-induced thrombocytopenia (HIT); Disseminated intravascular coagulation (DIC); Neutropenia; Transfusion reactions",
+		"Acute leukemias; Chronic leukemias; Hodgkin lymphoma; Non-Hodgkin lymphoma; Multiple myeloma",
+		"Tumor lysis syndrome; Superior vena cava syndrome; Malignant spinal cord compression; Hypercalcemia of malignancy; Febrile neutropenia",
+		"Sprains and strains; Rotator cuff injury; Carpal tunnel syndrome; Low back pain; Fractures; Hip fracture; Compartment syndrome; Fat embolism syndrome; Amputation; Osteoarthritis; Osteoporosis; Gout; Osteomyelitis; Paget's disease of bone; Bone cancer; Fibromyalgia; Muscular dystrophy",
+		"Rheumatoid arthritis; Systemic lupus erythematosus; Scleroderma; Sjögren's syndrome; Lyme disease",
+		"Acute pain; Chronic pain; Nociceptive pain; Neuropathic pain; Salicylate (aspirin) toxicity",
+		"Transient ischemic attack (TIA); Ischemic stroke; Hemorrhagic stroke; Epilepsy and seizures; Migraine; Cluster headache; Tension-type headache; Restless legs syndrome",
+		"Parkinson's disease; Multiple sclerosis; Amyotrophic lateral sclerosis (ALS); Myasthenia gravis; Huntington's disease; Alzheimer's disease; Other dementias; Dementia care; Delirium; ADHD",
+		"Spinal cord injury; Autonomic dysreflexia; Neurogenic shock; Herniated disc; Guillain-Barré syndrome; Bell's palsy; Trigeminal neuralgia",
+		"Cystitis; Pyelonephritis; Catheter-associated UTI (CAUTI); Kidney stones; Glomerulonephritis; Nephrotic syndrome; Polycystic kidney disease; Acute kidney injury; Chronic kidney disease; End-stage renal disease; Urinary incontinence; Urinary retention; Bladder cancer; Kidney cancer",
+		"Atherosclerosis; Resistant hypertension; Acute decompensated heart failure; Sudden cardiac death; Constrictive pericarditis; Tricuspid valve disease; Pulmonic valve disease; Acute arterial ischemia",
+		"Spinal shock; Incomplete spinal cord syndromes; Neurogenic bladder and bowel; Spinal cord tumors; Status epilepticus; Narcolepsy; Cholinergic crisis; Chronic inflammatory demyelinating polyneuropathy (CIDP)",
+		"Tetanus; Goiter; Thyroiditis; Multiple endocrine neoplasia (MEN); Urethritis; Interstitial cystitis (bladder pain syndrome); Urinary tract obstruction; Renal trauma",
+		"Renal vascular problems; Overactive bladder; Osteomalacia; Spinal stenosis; Neck pain; Common foot problems; Septic arthritis; Ankylosing spondylitis",
+		"Psoriatic arthritis; Reactive arthritis; Polymyositis and dermatomyositis; Myofascial pain syndrome; Systemic exertion intolerance disease; Blood-loss anemia; Hemochromatosis; Myelodysplastic syndrome",
+		"Spleen disorders; Chemotherapy extravasation; Emergence delirium; Postoperative temperature problems; Postoperative urinary retention; Postoperative nausea and vomiting",
 	],
 };
 
