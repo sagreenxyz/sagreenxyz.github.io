@@ -1,0 +1,77 @@
+---
+// Points follow the Severinghaus equation for a normal adult curve.
+const sat = (p: number) => 100 / (23400 / (p ** 3 + 150 * p) + 1);
+const x = (p: number) => 40 + p * 3;
+const y = (s: number) => 200 - s * 1.75;
+const d = Array.from({ length: 100 }, (_, i) => i + 1)
+	.map((p, i) => `${i ? 'L' : 'M'}${x(p)} ${y(sat(p)).toFixed(1)}`)
+	.join('');
+---
+
+<figure class="oxy">
+	<svg viewBox="0 0 360 240" role="img" aria-labelledby="oxy-t oxy-d">
+		<title id="oxy-t">Oxygen-hemoglobin curve</title>
+		<desc id="oxy-d">Saturation stays above 90 percent until the arterial oxygen pressure falls to about 60, then drops steeply.</desc>
+		<rect x="40" y="18" width="180" height="182"></rect>
+		<path class="axis" d="M40 18V200H346"></path>
+		<path class="guide" d={`M40 ${y(sat(60))}H${x(60)}V200`}></path>
+		<path class="curve" d={d}></path>
+		<circle cx={x(60)} cy={y(sat(60))} r="5"></circle>
+		<text class="b" x="286" y="70">PaO₂ 60</text>
+		<text class="b" x="286" y="88">≈ SpO₂ 90%</text>
+		<text x="286" y="118">Below here,</text>
+		<text x="286" y="135">it falls fast</text>
+		<text x={x(60)} y="216">60</text>
+		<text x={x(100)} y="216">100</text>
+		<text x="193" y="235">PaO₂ in mm Hg →</text>
+		<text transform="translate(16 110) rotate(-90)">Saturation →</text>
+	</svg>
+	<figcaption>A small drop in SpO₂ below 90% means a large loss of oxygen carried.</figcaption>
+</figure>
+
+<style>
+	.oxy {
+		max-width: 520px;
+		margin: 0 auto 28px;
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	rect {
+		fill: var(--accent-wash);
+	}
+	path {
+		fill: none;
+	}
+	.axis {
+		stroke: var(--soft);
+	}
+	.guide {
+		stroke: var(--accent);
+		stroke-dasharray: 4 4;
+	}
+	.curve {
+		stroke: var(--ink);
+		stroke-width: 2.5;
+	}
+	circle {
+		fill: var(--accent);
+	}
+	text {
+		font: 13px var(--sans);
+		text-anchor: middle;
+		fill: var(--muted);
+	}
+	.b {
+		font-size: 14px;
+		font-weight: 600;
+		fill: var(--ink);
+	}
+	figcaption {
+		margin-top: 8px;
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+</style>

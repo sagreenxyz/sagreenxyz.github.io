@@ -1,0 +1,189 @@
+---
+title: 'Oxygenation and gas exchange: how oxygen reaches the tissues'
+description: 'Learn ventilation, diffusion, perfusion and oxygen carrying before asthma, COPD, pneumonia and respiratory failure.'
+pubDate: '2026-12-26'
+foundation: 'oxygenation-gas-exchange'
+---
+import StepFlow from '../../components/diagrams/StepFlow.astro';
+import OxygenCurve from '../../components/diagrams/OxygenCurve.astro';
+
+Every cell needs oxygen and must get rid of carbon dioxide. That depends on a chain of steps, and each respiratory condition breaks a particular one.
+
+Find the broken step, and the signs, the blood gas and the treatment all make sense.
+
+## The path of oxygen
+
+<StepFlow
+	label="The path of oxygen from air to cells"
+	steps={[
+		{ name: 'Ventilation', text: 'Air moves in and out of the alveoli.', note: 'Blocked by: asthma, COPD, opioids, airway obstruction' },
+		{ name: 'Diffusion', text: 'Oxygen crosses into the blood, and carbon dioxide crosses out.', note: 'Slowed by: pulmonary edema, fibrosis, pneumonia' },
+		{ name: 'Perfusion of the lungs', text: 'Blood flows past the alveoli to pick up oxygen.', note: 'Blocked by: pulmonary embolism' },
+		{ name: 'Transport', text: 'Hemoglobin carries oxygen in the blood.', note: 'Reduced by: anemia, carbon monoxide' },
+		{ name: 'Delivery', text: 'The heart pumps the blood to the tissues.', note: 'Reduced by: heart failure, shock' },
+		{ name: 'Use by the cells', text: 'Cells turn oxygen into energy.', note: 'Disrupted by: sepsis, cyanide' },
+	]}
+/>
+
+The fifth step is [cardiac output](/blog/cardiac-output/). Good lungs can't help if the pump is failing.
+
+## Oxygenation and ventilation are different
+
+- **Oxygenation** is getting oxygen into the blood. Check it with SpO₂ and PaO₂.
+- **Ventilation** is moving air to clear carbon dioxide. Check it with respiratory rate and depth, PaCO₂ and capnography.
+
+**A normal SpO₂ doesn't prove the patient is ventilating.** A sedated patient on oxygen can have an SpO₂ of 98% while carbon dioxide climbs to a dangerous level. Watch breathing and level of consciousness, not just the number.
+
+### Work of breathing
+
+- **Compliance:** how easily the lungs stretch. Stiff lungs, as in fibrosis or ARDS, take more effort to fill.
+- **Resistance:** how hard it is to move air through the airways. It rises in asthma, COPD and swelling.
+- **Surfactant:** keeps alveoli from collapsing. Premature infants don't have enough.
+
+## Matching air and blood
+
+Gas exchange works best when ventilation (V) and perfusion (Q) match.
+
+- **Shunt: blood but no air.** Alveoli are filled or collapsed, as in pneumonia, atelectasis and ARDS. Oxygen alone may not help much, because it can't reach those alveoli.
+- **Dead space: air but no blood.** Alveoli are open but blood flow is blocked, as in pulmonary embolism.
+- **V/Q mismatch:** a mix of both, as in COPD and asthma. It usually improves with oxygen.
+
+**Positioning helps.** Blood flows to the lowest part of the lung. With one-sided lung disease, **place the good lung down** so blood goes where the air is. Exceptions include lung abscess and bleeding, which could drain into the good lung.
+
+## How hemoglobin carries oxygen
+
+Almost all oxygen travels on hemoglobin. SpO₂ tells you how full the hemoglobin is, not how much hemoglobin there is.
+
+<OxygenCurve />
+
+- **The flat part:** above a PaO₂ of about 60, saturation stays near or above 90%.
+- **The steep part:** below 60, a small fall in PaO₂ causes a large fall in saturation.
+
+**Shift to the right: hemoglobin lets go of oxygen more easily.** Fever, acidosis and high CO₂ cause it, which helps working tissue.
+
+**Shift to the left: hemoglobin holds on.** Cold, alkalosis and carbon monoxide cause it, so tissues get less.
+
+### When SpO₂ can mislead you
+
+- **Carbon monoxide poisoning:** reads falsely normal
+- **Severe anemia:** the reading is normal, but too little oxygen is carried
+- **Poor perfusion, cold fingers, movement or dark nail polish:** the reading may be wrong or missing
+- **Darker skin:** the reading can be higher than the true saturation
+
+If the number and the patient don't agree, trust the patient and get a blood gas.
+
+## Hypoxemia and hypoxia
+
+- **Hypoxemia:** low oxygen in the blood. PaO₂ below 60 or SpO₂ below 90% is usually serious.
+- **Hypoxia:** low oxygen in the tissues. It can happen with a normal PaO₂.
+
+| Type of hypoxia | Problem | Example |
+| --- | --- | --- |
+| Hypoxemic | Not enough oxygen in the blood | Pneumonia |
+| Anemic | Not enough hemoglobin | Blood loss |
+| Circulatory | Not enough blood flow | Shock |
+| Cellular | Cells can't use oxygen | Cyanide |
+
+## Signs of poor gas exchange
+
+- **Early:** restlessness, anxiety, tachypnea, tachycardia, mild confusion, trouble speaking in full sentences
+- **Working hard:** accessory muscles, nasal flaring, tripod position, retractions in children
+- **Late:** cyanosis, bradycardia, slowing respirations, exhaustion, coma
+- **High carbon dioxide:** morning headache, flushed skin, sleepiness, confusion
+- **Long-term low oxygen:** clubbing, high red cell count, barrel chest in COPD
+
+**Restlessness is an oxygen problem until proven otherwise.** Check SpO₂ before giving a sedative.
+
+**A quiet chest in asthma is an emergency.** No wheeze can mean no air is moving. A normal PaCO₂ in a severe attack is also a warning, because it should be low.
+
+## Tests
+
+- **Pulse oximetry:** 95–100% in most healthy adults
+- **Blood gas:** PaO₂ 80–100, PaCO₂ 35–45, pH 7.35–7.45. See [reading blood gases](/blog/fluid-electrolyte-acid-base/#read-a-blood-gas-in-four-steps).
+- **Chest x-ray:** fluid, collapse, infection or air around the lung
+- **CT angiography:** pulmonary embolism
+- **Pulmonary function tests and peak flow:** asthma and COPD
+- **Sputum culture:** collect before starting antibiotics when possible
+- **Hemoglobin:** shows how much oxygen can be carried
+
+## Giving oxygen
+
+Oxygen is a drug. It needs an order, a target and monitoring.
+
+| Device | Usual flow | Approximate oxygen |
+| --- | --- | --- |
+| Nasal cannula | 1–6 L/min | 24–44% |
+| Simple mask | 6–10 L/min | 40–60% |
+| Venturi mask | Set by the adapter | 24–60%, exact |
+| Nonrebreather mask | 10–15 L/min | 60–90% |
+
+- **Usual target:** follow the order. Many patients at risk of retaining CO₂, such as those with severe COPD, have a target of 88–92%.
+- **Never withhold oxygen from a patient in distress** because of COPD. Give it, watch closely and titrate.
+- **Nonrebreather:** keep the bag inflated.
+- **Safety:** no smoking or flames. Check skin behind the ears and on the nose.
+
+If oxygen isn't enough, expect high-flow nasal oxygen, noninvasive ventilation such as CPAP or BiPAP, or intubation.
+
+## Nursing priorities
+
+1. **Sit the patient up** and open the airway.
+2. **Check** respiratory rate and effort, SpO₂, lung sounds, color and mental status.
+3. **Give oxygen** to reach the prescribed target.
+4. **Clear the airway:** coughing, suction if needed, fluids to thin mucus when allowed.
+5. **Open the alveoli:** deep breathing, incentive spirometer, early walking, pain control
+6. **Treat the broken step:** bronchodilators for airflow, antibiotics for infection, diuretics for fluid, anticoagulants for a clot, all as prescribed.
+7. **Call rapid response** for rising effort, falling SpO₂ despite oxygen, new confusion or exhaustion.
+
+## Respiratory failure
+
+- **Oxygen failure:** PaO₂ below 60. Think pneumonia, ARDS, pulmonary edema, pulmonary embolism.
+- **Ventilation failure:** PaCO₂ above about 50 with a pH below 7.35. Think COPD, opioids, muscle weakness, exhaustion.
+
+A patient can have both. A tiring patient whose breathing slows isn't getting better.
+
+## Check yourself
+
+**1. After an opioid dose, a patient on 2 L of oxygen has an SpO₂ of 97% and a respiratory rate of 7. Is the patient safe?**
+
+<details>
+<summary>Show answer</summary>
+
+No. Oxygenation looks fine, but ventilation is failing and CO₂ is rising. Stimulate the patient, support the airway, call for help and give naloxone as ordered.
+
+</details>
+
+**2. A patient has pneumonia in the right lung. Which side-lying position usually improves oxygenation?**
+
+<details>
+<summary>Show answer</summary>
+
+Left side down. Gravity sends more blood to the healthy left lung, which matches blood with working alveoli.
+
+</details>
+
+**3. A patient's SpO₂ is 99%, but hemoglobin is 5.8. The patient is dizzy and short of breath. Why?**
+
+<details>
+<summary>Show answer</summary>
+
+The hemoglobin present is full of oxygen, but there's too little of it. Total oxygen delivery is low. Expect a transfusion and a search for the cause.
+
+</details>
+
+**4. Why does a large pulmonary embolism cause sudden hypoxemia with clear lungs?**
+
+<details>
+<summary>Show answer</summary>
+
+Air still reaches the alveoli, so the lungs can sound clear. Blood flow is blocked, so ventilation and perfusion no longer match and gas exchange fails.
+
+</details>
+
+## Sources
+
+- [Physiology, Oxygen Transport (StatPearls, NCBI)](https://www.ncbi.nlm.nih.gov/books/NBK538336/)
+- [Measurement of Gas Exchange (MSD Manual)](https://www.msdmanuals.com/professional/pulmonary-disorders/tests-of-pulmonary-function-pft/measurement-of-gas-exchange): hypoxemia cutoff, curve shifts and pulse oximeter limits
+- [Hypoxemia (OpenAnesthesia)](https://www.openanesthesia.org/keywords/hypoxemia/)
+- The rest is general nursing knowledge. Check it against your course textbook.
+
+*This is a study aid, not medical advice. For patient care, use current clinical guidelines, your facility's policies and your instructors.*

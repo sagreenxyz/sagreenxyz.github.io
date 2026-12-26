@@ -155,6 +155,21 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 <script>
 	// How clinical shorthand should sound. Order matters: longer forms first.
 	const spoken: [RegExp, string][] = [
+		[/\bV\/Q\b/g, 'V Q'],
+		[/bicarbonate \(HCO₃\)/gi, 'bicarbonate'],
+		[/HCO₃/g, 'bicarbonate'],
+		[/PaCO₂/g, 'P A C O 2'],
+		[/PaO₂/g, 'P A O 2'],
+		[/SpO₂/g, 'S P O 2'],
+		[/SaO₂/g, 'S A O 2'],
+		[/FiO₂/g, 'F I O 2'],
+		[/CO₂/g, 'C O 2'],
+		[/O₂/g, 'O 2'],
+		[/\bmEq\/L\b/g, 'milliequivalents per liter'],
+		[/\bmg\/dL\b/g, 'milligrams per deciliter'],
+		[/\bmOsm\/kg\b/g, 'milliosmoles per kilogram'],
+		[/\bmL\/kg\b(?!\/)/g, 'milliliters per kilogram'],
+		[/\bIg([GAMED])\b/g, 'I G $1'],
 		[/NT-proBNP/g, 'N T pro B N P'],
 		[/HFrEF/g, 'heff ref'],
 		[/HFmrEF/g, 'heff em ref'],
@@ -186,7 +201,7 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 		[/↓\s*/g, 'decreased '],
 		[/→/g, ', then '],
 		// Spell these out; many voices try to say them as words.
-		[/\b(RAAS|SGLT2|MRA|UAP|BUN|MI|CAD|JVD|BNP|ECG|CBC|ICU|LPN|RN|UTI|DVT|COPD|DKA|HHS|SIADH|EDV|ESV|CVP|PAWP|SVR|ANP|SA)(?=s?\b)/g, 'SPELL'],
+		[/\b(RAAS|SGLT2|MRA|UAP|BUN|MI|CAD|JVD|BNP|ECG|CBC|ICU|LPN|RN|UTI|DVT|COPD|DKA|HHS|SIADH|EDV|ESV|CVP|PAWP|SVR|ANP|SA|WBC|CRP|ESR|ABG|RSV|DIC|ADH|NSAID|FVD|FVE)(?=s?\b)/g, 'SPELL'],
 	];
 	const say = (text: string) =>
 		spoken.reduce(
@@ -218,13 +233,13 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 		let section = title.textContent!.trim();
 		blocks.push({ el: title, text: say(section), section, starts: true });
 		for (const el of page.querySelectorAll<HTMLElement>(
-			'.prose :is(h2, h3, h4, p, li, blockquote, tr)',
+			'.prose :is(h2, h3, h4, p, li, blockquote, tr, [data-read])',
 		)) {
 			if (el.parentElement!.closest('li, blockquote, tr') || el.matches('.fine')) continue;
 			const copy = el.cloneNode(true) as HTMLElement;
 			copy.querySelectorAll('label, button').forEach((n) => n.remove());
-			const cells = [...copy.querySelectorAll('th, td')].map((c) => c.textContent!.trim());
-			const text = (cells.length ? cells.join('. ') : copy.textContent!).trim();
+			const cells = [...(el.matches('[data-read]') ? copy.children : copy.querySelectorAll('th, td'))].map((c) => c.textContent!.trim());
+			const text = (cells.length ? cells.join('. ').replace(/\.\. /g, '. ') : copy.textContent!).trim();
 			if (!text) continue;
 			const starts = el.tagName === 'H2';
 			if (starts && /^sources$/i.test(text)) break;

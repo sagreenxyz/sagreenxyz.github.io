@@ -8,6 +8,7 @@ interface Props {
 const { slug } = Astro.props;
 const foundation = foundations.find((f) => f.slug === slug);
 if (!foundation) throw new Error(`No learning path for foundation: ${slug}`);
+const next = foundations[foundations.indexOf(foundation) + 1];
 const list = '/blog/bsn-conditions-checklist/';
 const aspectCount = 8;
 ---
@@ -15,8 +16,8 @@ const aspectCount = 8;
 <section class="path" id="learning-path" data-self={foundation.href}>
 	<h2>Where this leads</h2>
 	<p>
-		{foundation.title} is the groundwork for {foundation.count} conditions on the checklist. Work through the
-		stages in order, because each one builds on the last.
+		This is the groundwork for {foundation.count} conditions on the checklist. The stages are in a suggested
+		study order.
 	</p>
 	<ol class="stages">
 		{foundation.stages.map((s) => (
@@ -34,6 +35,7 @@ const aspectCount = 8;
 			</li>
 		))}
 	</ol>
+	{next && <p>Next foundation: <a href={next.href}>{next.title}</a></p>}
 	<p><a href={list}>Open the full checklist</a></p>
 </section>
 

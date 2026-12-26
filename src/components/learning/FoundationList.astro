@@ -4,10 +4,10 @@ import { foundations } from '../../data/learning-path';
 ---
 
 <ul class="found">
-	{foundations.map((f) => (
+	{foundations.map((f, i) => (
 		<li>
 			<a href={f.href}>
-				<strong>{f.title}</strong>
+				<strong>{i + 1}. {f.title}</strong>
 				<span>{f.summary}</span>
 				<span>Prepares you for {f.count} conditions</span>
 			</a>
@@ -19,6 +19,9 @@ import { foundations } from '../../data/learning-path';
 	.found {
 		padding: 0;
 		list-style: none;
+	}
+	li + li {
+		margin-top: 12px;
 	}
 	a {
 		display: flex;

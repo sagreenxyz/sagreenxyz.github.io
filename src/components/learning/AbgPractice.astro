@@ -1,0 +1,228 @@
+---
+// Blood gas practice. PaCO₂ and HCO₃ are chosen and pH is worked out from them
+// (Henderson-Hasselbalch), so every set of numbers is one that could really occur.
+// Inline script: the blog layout renders post bodies twice.
+const cases = [
+	{ name: 'Case 1', co2: 62, hco3: 25, story: 'A patient is hard to wake after an opioid dose. Respiratory rate is 8.' },
+	{ name: 'Case 2', co2: 23, hco3: 10, story: 'A patient with type 1 diabetes has a glucose of 480 and deep, fast breathing.' },
+	{ name: 'Case 3', co2: 26, hco3: 23, story: 'A patient having a panic attack has tingling fingers and a respiratory rate of 34.' },
+	{ name: 'Case 4', co2: 47, hco3: 34, story: 'A patient has vomited for three days.' },
+	{ name: 'Case 5', co2: 60, hco3: 34, story: 'A patient with long-standing COPD is at their usual baseline.' },
+	{ name: 'Case 6', co2: 60, hco3: 16, story: 'A patient has just been resuscitated from cardiac arrest.' },
+];
+---
+
+<div class="abg" id="abg" data-cases={JSON.stringify(cases)}>
+	<div class="chips" role="group" aria-label="Practice cases">
+		{cases.map((c, i) => <button type="button" class="chip" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>{c.name}</button>)}
+	</div>
+	<div class="story" aria-live="polite" data-story>{cases[0].story}</div>
+	<dl>
+		<div><dt>pH</dt><dd data-v="ph">7.23</dd><small>7.35–7.45</small></div>
+		<div><dt>PaCO₂</dt><dd data-v="co2">62</dd><small>35–45 mm Hg</small></div>
+		<div><dt>HCO₃</dt><dd data-v="hco3">25</dd><small>22–26 mEq/L</small></div>
+	</dl>
+	<button type="button" class="show" aria-expanded="false">Show the answer</button>
+	<div class="ans" data-ans hidden></div>
+	<details>
+		<summary>Try your own numbers</summary>
+		<label>PaCO₂ (lungs)<input type="range" data-k="co2" min="15" max="90" value="62" /></label>
+		<label>HCO₃ (kidneys)<input type="range" data-k="hco3" min="6" max="45" value="25" /></label>
+		<div class="tip">The pH is worked out from these two, so you can see how each one pushes it.</div>
+	</details>
+</div>
+
+<style>
+	.abg {
+		margin: 0 0 28px;
+		padding: 16px;
+		background: var(--panel);
+		border: 1px solid var(--line);
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	button {
+		min-height: 42px;
+		padding: 0 12px;
+		font: 500 0.95rem var(--sans);
+		color: var(--accent);
+		background: none;
+		border: 1px solid var(--accent);
+		cursor: pointer;
+	}
+	button[aria-pressed='true'],
+	.show {
+		color: var(--on-accent);
+		background: var(--accent);
+	}
+	.story {
+		margin: 16px 0;
+		min-height: 3.4em;
+	}
+	dl {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 10px;
+		margin: 0 0 16px;
+		padding: 14px 0;
+		border-block: 1px solid var(--line);
+	}
+	dt {
+		color: var(--muted);
+	}
+	dd {
+		margin: 0;
+		font-size: 1.6rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+	small {
+		display: block;
+		font-size: 0.85rem;
+		line-height: 1.35;
+		color: var(--muted);
+	}
+	.ans {
+		margin-top: 16px;
+	}
+	.ans :global(b) {
+		display: block;
+		font-size: 1.15rem;
+	}
+	.ans :global(div) {
+		margin-top: 6px;
+	}
+	.abg details {
+		margin: 16px 0 0;
+	}
+	label {
+		display: block;
+		margin-top: 8px;
+	}
+	input {
+		display: block;
+		width: 100%;
+		height: 36px;
+		margin: 0;
+		accent-color: var(--accent);
+	}
+	.tip {
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+</style>
+
+<script is:inline>
+	(() => {
+		const root = document.getElementById('abg');
+		const cases = JSON.parse(root.dataset.cases);
+		const $ = (s) => root.querySelector(s);
+		const co2In = $('[data-k="co2"]');
+		const hco3In = $('[data-k="hco3"]');
+		const chips = [...root.querySelectorAll('.chip')];
+		const show = $('.show');
+		const ans = $('[data-ans]');
+
+		const read = (ph, co2, hco3) => {
+			const steps = [];
+			const acid = ph < 7.35;
+			const base = ph > 7.45;
+			const co2Acid = co2 > 45;
+			const co2Base = co2 < 35;
+			const metAcid = hco3 < 22;
+			const metBase = hco3 > 26;
+			steps.push(
+				acid ? 'pH is low, so this is acidosis.' : base ? 'pH is high, so this is alkalosis.' : 'pH is in the normal range.',
+				co2Acid ? 'PaCO₂ is high, which pushes toward acid.' : co2Base ? 'PaCO₂ is low, which pushes toward base.' : 'PaCO₂ is normal.',
+				metAcid ? 'HCO₃ is low, which pushes toward acid.' : metBase ? 'HCO₃ is high, which pushes toward base.' : 'HCO₃ is normal.',
+			);
+			const kind = acid ? 'acidosis' : 'alkalosis';
+			const lungs = acid ? co2Acid : co2Base;
+			const kidneys = acid ? metAcid : metBase;
+			let name;
+			if (acid || base) {
+				if (lungs && kidneys) {
+					name = `Mixed respiratory and metabolic ${kind}`;
+					steps.push('Both push the same way as the pH, so there are two problems at once.');
+				} else if (lungs) {
+					const helping = acid ? metBase : metAcid;
+					name = `Respiratory ${kind}, ${helping ? 'partly compensated' : 'uncompensated'}`;
+					steps.push('PaCO₂ matches the pH, so the lungs are the cause.');
+					steps.push(helping ? 'The kidneys are helping, but the pH is still abnormal.' : 'The kidneys haven’t compensated yet.');
+				} else if (kidneys) {
+					const helping = acid ? co2Base : co2Acid;
+					name = `Metabolic ${kind}, ${helping ? 'partly compensated' : 'uncompensated'}`;
+					steps.push('HCO₃ matches the pH, so the cause is metabolic.');
+					steps.push(helping ? 'The lungs are helping, but the pH is still abnormal.' : 'The lungs haven’t compensated yet.');
+				} else {
+					name = `Mild ${kind}, cause unclear`;
+					steps.push('Both values sit at the edge of normal. Look at the patient and the trend.');
+				}
+			} else if (!co2Acid && !co2Base && !metAcid && !metBase) {
+				name = 'Normal acid-base balance';
+			} else if ((co2Acid && metBase) || (co2Base && metAcid)) {
+				if (ph === 7.4) {
+					name = 'Balanced, but both values are abnormal';
+					steps.push('The pH is right in the middle, so use the history to find the first problem.');
+				} else {
+					const side = ph < 7.4 ? 'acidosis' : 'alkalosis';
+					const fromLungs = (ph < 7.4) === co2Acid;
+					name = `${fromLungs ? 'Respiratory' : 'Metabolic'} ${side}, fully compensated`;
+					steps.push(`The pH leans ${ph < 7.4 ? 'low' : 'high'}, and ${fromLungs ? 'PaCO₂' : 'HCO₃'} matches that side.`);
+					steps.push('The other system has brought the pH back to normal.');
+				}
+			} else {
+				name = 'Mild change, pH still normal';
+				steps.push('One value is off but the pH has held. Watch the trend.');
+			}
+			return { name, steps };
+		};
+
+		const draw = () => {
+			const co2 = +co2In.value;
+			const hco3 = +hco3In.value;
+			const ph = Math.round((6.1 + Math.log10(hco3 / (0.03 * co2))) * 100) / 100;
+			$('[data-v="ph"]').textContent = ph.toFixed(2);
+			$('[data-v="co2"]').textContent = co2;
+			$('[data-v="hco3"]').textContent = hco3;
+			const { name, steps } = read(ph, co2, hco3);
+			const title = document.createElement('b');
+			title.textContent = name;
+			ans.replaceChildren(
+				title,
+				...steps.map((s, i) => {
+					const line = document.createElement('div');
+					line.textContent = `${i + 1}. ${s}`;
+					return line;
+				}),
+			);
+		};
+		const reveal = (on) => {
+			ans.hidden = !on;
+			show.setAttribute('aria-expanded', String(on));
+			show.textContent = on ? 'Hide the answer' : 'Show the answer';
+		};
+		show.addEventListener('click', () => reveal(ans.hidden));
+		chips.forEach((chip) =>
+			chip.addEventListener('click', () => {
+				const c = cases[chip.dataset.i];
+				co2In.value = c.co2;
+				hco3In.value = c.hco3;
+				$('[data-story]').textContent = c.story;
+				chips.forEach((b) => b.setAttribute('aria-pressed', String(b === chip)));
+				reveal(false);
+				draw();
+			}),
+		);
+		root.addEventListener('input', () => {
+			chips.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+			$('[data-story]').textContent = 'Your own numbers.';
+			reveal(true);
+			draw();
+		});
+		draw();
+	})();
+</script>

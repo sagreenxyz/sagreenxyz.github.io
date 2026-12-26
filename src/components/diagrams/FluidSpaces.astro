@@ -1,0 +1,62 @@
+<figure class="fsp">
+	<svg viewBox="0 0 360 216" role="img" aria-labelledby="fsp-t fsp-d">
+		<title id="fsp-t">Where body water is held</title>
+		<desc id="fsp-d">About two thirds of body water is inside cells. One third is outside cells, mostly between the cells, with a small part in the blood vessels.</desc>
+		<rect x="4" y="34" width="228" height="104"></rect>
+		<rect x="240" y="34" width="116" height="74"></rect>
+		<rect class="top" x="240" y="112" width="116" height="26"></rect>
+		<text class="m" x="118" y="22">Inside cells: about 2/3</text>
+		<text class="m" x="298" y="22">Outside: 1/3</text>
+		<text class="b" x="118" y="82">Intracellular</text>
+		<text x="118" y="103">main ion: potassium</text>
+		<text class="b" x="298" y="66">Between cells</text>
+		<text x="298" y="86">main ion: sodium</text>
+		<text class="on" x="298" y="130">Blood vessels</text>
+		<path d="M298 142V166"></path>
+		<text x="298" y="186">The part you can</text>
+		<text x="298" y="203">measure and treat</text>
+	</svg>
+	<figcaption>Only a small share of body water is in the vessels, but it's the share that keeps organs perfused.</figcaption>
+</figure>
+
+<style>
+	.fsp {
+		max-width: 520px;
+		margin: 0 auto 28px;
+	}
+	svg {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	rect {
+		fill: var(--panel);
+		stroke: var(--line);
+	}
+	.top {
+		fill: var(--accent);
+		stroke: none;
+	}
+	path {
+		stroke: var(--soft);
+	}
+	text {
+		font: 13px var(--sans);
+		text-anchor: middle;
+		fill: var(--muted);
+	}
+	.b {
+		font-size: 15px;
+		font-weight: 600;
+		fill: var(--ink);
+	}
+	.on {
+		font-weight: 600;
+		fill: var(--on-accent);
+	}
+	figcaption {
+		margin-top: 8px;
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+</style>
