@@ -148,6 +148,44 @@ const raw: Record<string, Record<string, string>> = {
 	},
 };
 
+// Conditions from each course's study guide and chapter topics, for the course tag and filter.
+// Names must match the list above; the build fails if one doesn't.
+const courseLists: Record<string, string[]> = {
+	D444: [
+		"Cataracts; Open-angle glaucoma; Angle-closure glaucoma; Macular degeneration; Retinal detachment; Conjunctivitis; Hearing loss; Otitis media; Ménière's disease; Vertigo; Diabetic retinopathy",
+		"Epilepsy and seizures; Migraine; Parkinson's disease; Multiple sclerosis; Amyotrophic lateral sclerosis (ALS); Myasthenia gravis; Huntington's disease",
+		"Shingles; Melanoma; Basal cell carcinoma; Squamous cell carcinoma; Pressure injuries; Bites and stings",
+		"Fluid volume deficit; Fluid volume excess; Third spacing; Hyponatremia; Hypernatremia; Hypokalemia; Hyperkalemia; Hypocalcemia; Hypercalcemia; Hypomagnesemia; Hypermagnesemia; Hypophosphatemia; Hyperphosphatemia; Metabolic acidosis; Metabolic alkalosis; Respiratory acidosis; Respiratory alkalosis",
+		"Rhinitis; Sinusitis; Pharyngitis; Epistaxis; Laryngeal cancer; Influenza; COVID-19; Pneumonia; Tuberculosis; Lung abscess; Fungal lung infections; Pertussis; Asthma; COPD: emphysema; COPD: chronic bronchitis; Bronchiectasis; Cystic fibrosis",
+		"Atelectasis; Pleural effusion; Pneumothorax; Flail chest; Pulmonary edema; Pulmonary embolism; Pulmonary hypertension; Cor pulmonale; Pulmonary fibrosis; Lung cancer",
+		"GERD; Hiatal hernia; Achalasia; Gastritis; Peptic ulcer disease; Upper GI bleed; Esophageal cancer; Gastric cancer; Foodborne illness",
+		"Irritable bowel syndrome; Crohn's disease; Ulcerative colitis; Celiac disease; Appendicitis; Peritonitis; Gastroenteritis; Bowel obstruction; Abdominal and inguinal hernias; Hemorrhoids; Colorectal cancer; Abdominal trauma",
+		"Viral hepatitis (A through E); Cirrhosis; Esophageal varices; Acute liver failure; Liver cancer; Gallstones; Cholecystitis; Acute pancreatitis; Chronic pancreatitis; Pancreatic cancer",
+		"Benign prostatic hyperplasia (BPH); Prostatitis; Epididymitis; Erectile dysfunction; Prostate cancer; Testicular cancer",
+		"Chronic pain; Gout; Allergic reactions; Latex allergy; Transplant rejection; HIV/AIDS; Vaccine-preventable diseases",
+		"Varicose veins; Common cold (acute viral rhinopharyngitis); Laryngitis; Deviated septum; Nasal fracture; Nasal and sinus obstruction; Head and neck cancer; Acute bronchitis",
+		"Atypical mycobacterial infection; Pleurisy; Rib fractures; Sarcoidosis; Environmental lung diseases; Cluster headache; Tension-type headache; Restless legs syndrome",
+		"Nausea and vomiting; Oral inflammation and infections; Oral cancer; Esophagitis; Acute abdominal pain; Chronic abdominal pain; Diarrhea; Constipation",
+		"Fecal incontinence; Intestinal fistulas; Malabsorption syndrome; Lactase deficiency; Short bowel syndrome; Anal fissure; Anal abscess; Anal fistula",
+		"Anal cancer; Pilonidal sinus; Drug- and chemical-induced liver disease; Autoimmune disorders; Immunodeficiency disorders; Malaria; Protozoal infections; Parasitic worm (helminth) infections",
+		"Herpes simplex; Plantar warts; Keloids; Angiomas; Alopecia; Vitiligo; Keratosis (actinic and seborrheic); Nevi (moles)",
+		"Refractive errors; Corneal abrasion; Eye trauma; Strabismus; Blepharitis; Hordeolum (stye); Uveitis; Eye tumors",
+		"Otitis externa; Otosclerosis; Presbycusis; Cerumen impaction; Foreign body in the ear; Diplopia; Photophobia; Ptosis",
+		"Exophthalmos; Tinnitus; Jaundice; Cyanosis; Erythema; Petechiae; Ecchymosis; Hematoma",
+		"Skin tenting; Acute pain; Nociceptive pain; Neuropathic pain; Acute inflammation; Chronic inflammation; Fever; Impaired wound healing",
+		"Penile cancer; Hydrocele; Hypogonadism; Male infertility; Salicylate (aspirin) toxicity",
+	],
+};
+
+const coursesFor = new Map<string, string[]>();
+for (const [course, rows] of Object.entries(courseLists)) {
+	for (const name of rows.join(';').split(';').map((n) => n.trim())) {
+		coursesFor.set(name, [...(coursesFor.get(name) ?? []), course]);
+	}
+}
+
+export const courses = Object.keys(courseLists);
+
 const slug = (s: string) =>
 	s
 		.normalize('NFD')
@@ -164,8 +202,14 @@ export const areas = Object.entries(raw).map(([name, groups]) => ({
 		conditions: items.split(';').map((c) => ({
 			name: c.trim(),
 			id: [name, group, c].map(slug).join('/'),
+			courses: coursesFor.get(c.trim()) ?? [],
 		})),
 	})),
 }));
 
-export const total = areas.flatMap((a) => a.groups.flatMap((g) => g.conditions)).length;
+const everyCondition = areas.flatMap((a) => a.groups.flatMap((g) => g.conditions));
+export const total = everyCondition.length;
+
+const known = new Set(everyCondition.map((c) => c.name));
+const unknown = [...coursesFor.keys()].filter((name) => !known.has(name));
+if (unknown.length) throw new Error(`Course list names not in the checklist: ${unknown.join(', ')}`);

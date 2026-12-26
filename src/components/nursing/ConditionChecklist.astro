@@ -1,5 +1,5 @@
 ---
-import { areas, aspects, total } from '../../data/bsn-conditions';
+import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 ---
 
 <div class="cl" data-aspects={JSON.stringify(aspects)}>
@@ -8,6 +8,11 @@ import { areas, aspects, total } from '../../data/bsn-conditions';
 			<span class="label">Find a condition</span>
 			<input type="search" placeholder="Try heart failure" autocomplete="off" />
 		</label>
+		<div class="cl-filters" role="group" aria-label="Filter by course">
+			{courses.map((c) => (
+				<button type="button" class="cl-filter" data-course={c} aria-pressed="false">{c} only</button>
+			))}
+		</div>
 		<div class="cl-stat">
 			<span class="label" aria-live="polite" data-total></span>
 			<button type="button" class="cl-reset">Reset all</button>
@@ -27,8 +32,8 @@ import { areas, aspects, total } from '../../data/bsn-conditions';
 					</summary>
 					<div class="cl-items">
 						{group.conditions.map((c) => (
-							<details class="cl-item" data-id={c.id}>
-								<summary><span>{c.name}</span><span class="cl-count" /></summary>
+							<details class="cl-item" data-id={c.id} data-courses={c.courses.join(' ')}>
+								<summary><span>{c.name}</span>{c.courses.map((k) => <span class="cl-tag">{k}</span>)}<span class="cl-count" /></summary>
 							</details>
 						))}
 					</div>
@@ -63,6 +68,28 @@ import { areas, aspects, total } from '../../data/bsn-conditions';
 		background: var(--panel);
 		border: 1px solid var(--line);
 		border-radius: 0;
+	}
+	.cl-filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 10px;
+	}
+	.cl .cl-filter {
+		padding: 0 12px;
+		border: 1px solid var(--accent);
+	}
+	.cl .cl-filter[aria-pressed='true'] {
+		color: var(--on-accent);
+		background: var(--accent);
+	}
+	.cl-tag {
+		flex: none;
+		margin-left: auto;
+		padding: 1px 6px;
+		font: 11px var(--mono);
+		color: var(--accent);
+		border: 1px solid var(--accent);
 	}
 	.cl-stat {
 		display: flex;
@@ -102,7 +129,7 @@ import { areas, aspects, total } from '../../data/bsn-conditions';
 	}
 	.cl .cl-area h3 {
 		margin: 1.6em 0 0.5em;
-		scroll-margin-top: 200px;
+		scroll-margin-top: 250px;
 	}
 	.cl-group {
 		border-top: 1px solid var(--line);
@@ -216,26 +243,36 @@ import { areas, aspects, total } from '../../data/bsn-conditions';
 		const mask = (el) => state[el.dataset.id] || 0;
 		const ticks = (n) => aspects.filter((_, i) => n & (1 << i)).length;
 
+		let course = '';
+		const inCourse = (el) => !course || el.dataset.courses.split(' ').includes(course);
+
 		const paint = () => {
 			let done = 0;
 			for (const el of items) {
 				const n = ticks(mask(el));
-				done += n;
+				if (inCourse(el)) done += n;
 				el.querySelector('.cl-count').textContent = `${n}/${aspects.length}`;
 				el.classList.toggle('cl-done', n === aspects.length);
 				el.querySelectorAll('input').forEach((box, i) => {
 					box.checked = !!(mask(el) & (1 << i));
 				});
 			}
+			// Counts follow the course filter, so they match what is on screen.
+			const tally = (list) => {
+				const shown = list.filter(inCourse);
+				return [shown.filter((el) => el.classList.contains('cl-done')).length, shown.length];
+			};
 			for (const g of groups) {
-				const inside = [...g.querySelectorAll('.cl-item')];
-				const full = inside.filter((el) => el.classList.contains('cl-done')).length;
-				g.querySelector('.cl-count').textContent = `${full}/${inside.length} done`;
-				g.classList.toggle('cl-done', full === inside.length);
+				const [full, count] = tally([...g.querySelectorAll('.cl-item')]);
+				g.querySelector('.cl-count').textContent = `${full}/${count} done`;
+				g.classList.toggle('cl-done', count > 0 && full === count);
 			}
-			const full = root.querySelectorAll('.cl-item.cl-done').length;
-			bar.querySelector('[data-total]').textContent = `${full} of ${items.length} complete`;
-			bar.querySelector('progress').value = done;
+			const [full, count] = tally(items);
+			bar.querySelector('[data-total]').textContent =
+				`${full} of ${count} ${course ? course + ' ' : ''}complete`;
+			const progress = bar.querySelector('progress');
+			progress.max = count * aspects.length;
+			progress.value = done;
 		};
 
 		// Tick boxes are only created when a condition is first opened.
@@ -271,22 +308,36 @@ import { areas, aspects, total } from '../../data/bsn-conditions';
 
 		const plain = (s) =>
 			s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-		search.addEventListener('input', () => {
+		const applyFilters = () => {
 			const q = plain(search.value.trim());
 			for (const g of groups) {
 				const groupHit = plain(g.querySelector('summary span').textContent).includes(q);
 				let any = false;
 				g.querySelectorAll('.cl-item').forEach((el) => {
 					const name = plain(el.querySelector('summary span').textContent);
-					el.hidden = !(groupHit || name.includes(q));
+					el.hidden = !inCourse(el) || !(groupHit || name.includes(q));
 					any ||= !el.hidden;
 				});
 				g.hidden = !any;
-				g.open = !!q && any;
+				if (q) g.open = any;
 			}
 			for (const s of sections) s.hidden = !s.querySelector('.cl-group:not([hidden])');
 			root.querySelector('.cl-none').hidden = sections.some((s) => !s.hidden);
+		};
+		search.addEventListener('input', () => {
+			applyFilters();
+			if (!search.value.trim()) groups.forEach((g) => (g.open = false));
 		});
+		bar.querySelectorAll('.cl-filter').forEach((btn) =>
+			btn.addEventListener('click', () => {
+				course = course === btn.dataset.course ? '' : btn.dataset.course;
+				bar.querySelectorAll('.cl-filter').forEach((b) =>
+					b.setAttribute('aria-pressed', String(b.dataset.course === course)),
+				);
+				applyFilters();
+				paint();
+			}),
+		);
 
 		// Reset needs a second press, so a stray tap can't wipe progress.
 		let timer;
