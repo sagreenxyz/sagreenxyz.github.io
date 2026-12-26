@@ -3,6 +3,7 @@ title: 'The BSN conditions checklist'
 description: 'The diseases and conditions a nursing student meets across a BSN program, with what to learn about each one.'
 pubDate: '2026-12-26'
 ---
+import CourseList from '../../components/nursing/CourseList.astro';
 import ConditionChecklist from '../../components/nursing/ConditionChecklist.astro';
 import { total, aspects } from '../../data/bsn-conditions';
 
@@ -10,10 +11,17 @@ A BSN program teaches nursing through example conditions, then expects you to ca
 
 Programs differ in which conditions they assign and how deeply they cover them, so follow your own syllabus first.
 
+- [Browse by course](#browse-by-course)
 - [What to learn for each condition](#what-to-learn-for-each-condition)
 - [Worked example: heart failure](#worked-example-heart-failure)
 - [Where to start](#where-to-start)
 - [The checklist](#the-checklist)
+
+## Browse by course
+
+Choose a course to see only its conditions.
+
+<CourseList />
 
 ## What to learn for each condition
 
@@ -93,7 +101,7 @@ If time is short, begin with heart failure, MI, COPD, pneumonia, diabetes and DK
 
 Open a group, open a condition, and tick each aspect as you learn it. Your progress is saved in this browser on this device only.
 
-Items tagged **D444** or **D446** come from the study guides, lecture topics and assigned chapters for WGU's Adult Health I and Adult Health II. Use the **D444 only** and **D446 only** buttons to show one course at a time.
+Items tagged **D444** or **D446** come from the study guides, lecture topics and assigned chapters for WGU's Adult Health I and Adult Health II. Pick one under [Browse by course](#browse-by-course), or use the buttons below.
 
 <ConditionChecklist />
 

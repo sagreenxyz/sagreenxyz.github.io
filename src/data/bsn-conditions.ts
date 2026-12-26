@@ -211,8 +211,6 @@ for (const [course, rows] of Object.entries(courseLists)) {
 	}
 }
 
-export const courses = Object.keys(courseLists);
-
 const slug = (s: string) =>
 	s
 		.normalize('NFD')
@@ -236,6 +234,17 @@ export const areas = Object.entries(raw).map(([name, groups]) => ({
 
 const everyCondition = areas.flatMap((a) => a.groups.flatMap((g) => g.conditions));
 export const total = everyCondition.length;
+
+const courseNames: Record<string, string> = {
+	D444: 'Adult Health I',
+	D446: 'Adult Health II',
+};
+
+export const courses = Object.keys(courseLists).map((code) => ({
+	code,
+	name: courseNames[code] ?? code,
+	total: everyCondition.filter((c) => c.courses.includes(code)).length,
+}));
 
 const known = new Set(everyCondition.map((c) => c.name));
 const unknown = [...coursesFor.keys()].filter((name) => !known.has(name));

@@ -2,7 +2,11 @@
 import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 ---
 
-<div class="cl" data-aspects={JSON.stringify(aspects)}>
+<div class="cl" id="checklist" data-aspects={JSON.stringify(aspects)}>
+	<div class="cl-view" hidden>
+		<h3></h3>
+		<button type="button">Show all courses</button>
+	</div>
 	<div class="cl-bar" hidden>
 		<label class="cl-search">
 			<span class="label">Find a condition</span>
@@ -10,7 +14,7 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 		</label>
 		<div class="cl-filters" role="group" aria-label="Filter by course">
 			{courses.map((c) => (
-				<button type="button" class="cl-filter" data-course={c} aria-pressed="false">{c} only</button>
+				<button type="button" class="cl-filter" data-course={c.code} data-name={c.name} aria-pressed="false">{c.code} only</button>
 			))}
 		</div>
 		<div class="cl-stat">
@@ -47,6 +51,19 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 	/* keep linked headings clear of the sticky site header */
 	.prose:has(.cl) h2 {
 		scroll-margin-top: 76px;
+	}
+	.cl {
+		scroll-margin-top: 64px;
+	}
+	.cl-view {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: center;
+		gap: 4px 16px;
+	}
+	.cl .cl-view h3 {
+		margin: 0;
 	}
 	.cl-bar {
 		position: sticky;
@@ -275,6 +292,15 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 			const progress = bar.querySelector('progress');
 			progress.max = count * aspects.length;
 			progress.value = done;
+			document.querySelectorAll('[data-course-link]').forEach((link) => {
+				const mine = items.filter((el) =>
+					el.dataset.courses.split(' ').includes(link.dataset.courseLink),
+				);
+				const finished = mine.filter((el) => el.classList.contains('cl-done')).length;
+				link.querySelector('[data-course-count]').textContent =
+					`${mine.length} conditions, ${finished} complete`;
+				link.querySelector('progress').value = finished;
+			});
 		};
 
 		// Tick boxes are only created when a condition is first opened.
@@ -328,18 +354,46 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 		};
 		search.addEventListener('input', () => {
 			applyFilters();
-			if (!search.value.trim()) groups.forEach((g) => (g.open = false));
+			if (!search.value.trim()) groups.forEach((g) => (g.open = !!course));
 		});
-		bar.querySelectorAll('.cl-filter').forEach((btn) =>
-			btn.addEventListener('click', () => {
-				course = course === btn.dataset.course ? '' : btn.dataset.course;
-				bar.querySelectorAll('.cl-filter').forEach((b) =>
-					b.setAttribute('aria-pressed', String(b.dataset.course === course)),
-				);
-				applyFilters();
-				paint();
+
+		// Course view: opens every group so the course reads as one list. The course
+		// is kept in the address (?course=D444), so a view can be linked to.
+		const buttons = [...bar.querySelectorAll('.cl-filter')];
+		const view = root.querySelector('.cl-view');
+		const showCourse = (code) => {
+			const button = buttons.find((b) => b.dataset.course === code);
+			course = button ? code : '';
+			buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.course === course)));
+			view.hidden = !course;
+			if (button) view.querySelector('h3').textContent = `${code}: ${button.dataset.name}`;
+			applyFilters();
+			if (!search.value.trim()) groups.forEach((g) => (g.open = !!course));
+			paint();
+		};
+		const goTo = (code) => {
+			const url = new URL(location.href);
+			if (code) url.searchParams.set('course', code);
+			else url.searchParams.delete('course');
+			url.hash = 'checklist';
+			history.pushState(null, '', url);
+			showCourse(code);
+			root.scrollIntoView();
+		};
+		const fromAddress = () => showCourse(new URLSearchParams(location.search).get('course') || '');
+		buttons.forEach((b) =>
+			b.addEventListener('click', () => goTo(course === b.dataset.course ? '' : b.dataset.course)),
+		);
+		view.querySelector('button').addEventListener('click', () => goTo(''));
+		document.querySelectorAll('[data-course-link]').forEach((link) =>
+			link.addEventListener('click', (e) => {
+				if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+				e.preventDefault();
+				search.value = '';
+				goTo(link.dataset.courseLink);
 			}),
 		);
+		window.addEventListener('popstate', fromAddress);
 
 		// Reset needs a second press, so a stray tap can't wipe progress.
 		let timer;
@@ -361,7 +415,7 @@ import { areas, aspects, courses, total } from '../../data/bsn-conditions';
 		});
 
 		bar.hidden = false;
-		paint();
+		fromAddress();
 	}
 	})();
 </script>
