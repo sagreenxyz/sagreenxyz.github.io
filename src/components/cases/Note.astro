@@ -4,8 +4,10 @@
 interface Props {
 	kind: string;
 	time: string;
+	/** The eight-step format: gaps are split by urgency and close the note as step 8. */
+	flow?: boolean;
 }
-const { kind, time } = Astro.props;
+const { kind, time, flow = false } = Astro.props;
 const body = await Astro.slots.render('default');
 const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const gaps = [...body.matchAll(/<(li|p)[^>]*>([\s\S]*?)<\/\1>/g)].flatMap(([, , html]) => {
@@ -17,6 +19,14 @@ const gaps = [...body.matchAll(/<(li|p)[^>]*>([\s\S]*?)<\/\1>/g)].flatMap(([, , 
 		return { label, what, item: plain(m[1]) };
 	});
 });
+const urgent = gaps.filter((g) => g.item.startsWith('[needs now'));
+const later = gaps.filter((g) => !urgent.includes(g));
+const groups = flow
+	? [
+			{ title: 'Fix now', items: urgent, none: 'Nothing urgent is missing.' },
+			{ title: 'Fix before signing', items: later, none: 'Nothing else is missing.' },
+		]
+	: [{ title: '1. Complete before signing', items: gaps, none: '' }];
 const written = [...body.matchAll(/<code[^>]*>\[/g)].length;
 if (written !== gaps.length) throw new Error(`${kind} ${time}: ${written} bracketed items, ${gaps.length} listed`);
 ---
@@ -27,12 +37,21 @@ if (written !== gaps.length) throw new Error(`${kind} ${time}: ${written} bracke
 		<Fragment set:html={body} />
 	</div>
 	<div class="after">
-		<h4>After the note</h4>
-		<p><strong>1. Complete before signing</strong></p>
-		<ul>
-			{gaps.map((g) => <li>{g.label && `${g.label}: `}{g.what && `${g.what} `}<code>{g.item}</code></li>)}
-		</ul>
+		<h4>{flow ? '8. Check and close' : 'After the note'}</h4>
+		{groups.map((group) => (
+			<Fragment>
+				<p><strong>{group.title}</strong></p>
+				{group.items.length ? (
+					<ul>
+						{group.items.map((g) => <li>{g.label && `${g.label}: `}{g.what && `${g.what} `}<code>{g.item}</code></li>)}
+					</ul>
+				) : (
+					<p>{group.none}</p>
+				)}
+			</Fragment>
+		))}
 		<slot name="after" />
+		{flow && <p><strong>Signature:</strong> <code>[nurse to complete: name, credentials, entry time]</code></p>}
 	</div>
 </details>
 
