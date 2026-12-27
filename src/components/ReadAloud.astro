@@ -3,12 +3,14 @@
 // Reads the h1 and .prose of the element matched by `target`, up to a "Sources" heading.
 interface Props {
 	target: string;
+	/** Don't read answers and notes the reader hasn't opened. */
+	skipClosed?: boolean;
 }
-const { target } = Astro.props;
+const { target, skipClosed = false } = Astro.props;
 const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 ---
 
-<div class="ra" data-target={target} hidden>
+<div class="ra" data-target={target} data-skip={skipClosed ? '' : undefined} hidden>
 	<button type="button" class="btn" data-act="start">Listen to this page</button>
 	<details>
 		<summary>Voice and speed</summary>
@@ -189,6 +191,10 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 		[/\s=\s/g, ' equals '],
 		[/\bEF\b/g, 'ejection fraction'],
 		[/\bBP\b/g, 'blood pressure'],
+		[/\bHR\b/g, 'heart rate'],
+		[/\bRR\b/g, 'respiratory rate'],
+		// 24-hour clock times, such as 0830.
+		[/\b([01]\d|2[0-3])([0-5]\d)\b(?! ?(?:mL|mg|units|g))/g, 'CLOCK'],
 		[/\bARNI\b/g, 'arnee'],
 		[/\bNCJMM\b/g, 'clinical judgment model'],
 		[/\bvs\.?(?=\s)/g, 'versus'],
@@ -206,7 +212,11 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 	const say = (text: string) =>
 		spoken.reduce(
 			(t, [from, to]) =>
-				to === 'SPELL' ? t.replace(from, (m) => m.split('').join(' ')) : t.replace(from, to),
+				to === 'SPELL'
+					? t.replace(from, (m) => m.split('').join(' '))
+					: to === 'CLOCK'
+						? t.replace(from, (_, h, m) => `${h.replace(/^0/, 'oh ')} ${m === '00' ? 'hundred' : m.replace(/^0/, 'oh ')}`)
+						: t.replace(from, to),
 			text.replace(/\s+/g, ' ').trim(),
 		);
 
@@ -238,7 +248,7 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 			if (el.parentElement!.closest('li, blockquote, tr') || el.matches('.fine')) continue;
 			const copy = el.cloneNode(true) as HTMLElement;
 			copy.querySelectorAll('label, button').forEach((n) => n.remove());
-			const cells = [...(el.matches('[data-read]') ? copy.children : copy.querySelectorAll('th, td'))].map((c) => c.textContent!.trim());
+			const cells = [...(el.matches('[data-read]') ? copy.children : copy.querySelectorAll('th, td'))].map((c) => c.textContent!.trim()).filter(Boolean);
 			const text = (cells.length ? cells.join('. ').replace(/\.\. /g, '. ') : copy.textContent!).trim();
 			if (!text) continue;
 			const starts = el.tagName === 'H2';
@@ -311,6 +321,13 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 			synth.cancel();
 			return busy;
 		};
+		// Sections of a case that haven't been revealed are never read.
+		const readable = (b: Block) =>
+			!b.el.closest('[hidden]') &&
+			!(root.dataset.skip !== undefined && b.el.closest('details:not([open])'));
+		const after = (i: number) => {
+			for (let n = i + 1; n < blocks.length; n++) if (readable(blocks[n])) return n;
+		};
 		const speak = () => {
 			const mine = run;
 			const u = (current = new SpeechSynthesisUtterance(blocks[at].text));
@@ -320,8 +337,9 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 			u.rate = Number(speed.value);
 			u.onend = () => {
 				if (mine !== run) return;
-				if (at + 1 < blocks.length) {
-					at++;
+				const next = after(at);
+				if (next !== undefined) {
+					at = next;
 					show();
 					follow();
 					speak();
@@ -377,7 +395,7 @@ const speeds = [0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2];
 			start: () => play(0),
 			toggle: () => (state === 'playing' ? pause() : play(at)),
 			stop,
-			skip: () => jump(starts.find((i) => i > at)),
+			skip: () => jump(starts.find((i) => i > at && readable(blocks[i]))),
 			// Like a music player: first press restarts the section, next goes back one.
 			back: () => {
 				const before = starts.filter((i) => i <= at);

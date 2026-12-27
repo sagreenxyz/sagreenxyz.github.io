@@ -1,0 +1,68 @@
+---
+import { getCases } from '../../data/cases';
+interface Props {
+	/** Leave out this case (used at the end of a case). */
+	except?: string;
+	/** Only cases that use one of these condition slugs. */
+	about?: string[];
+	from?: string;
+}
+// The card already says what kind of case it is.
+const short = (t: string) => {
+	const s = t.replace(/^(Unfolding case|Case): /, '');
+	return s.charAt(0).toUpperCase() + s.slice(1);
+};
+const { except, about, from } = Astro.props;
+const cases = (await getCases()).filter(
+	(c) => c.id !== except && (!about || c.conditions.some((k) => about.includes(k.slug))),
+);
+---
+
+{cases.length > 0 && (
+	<ul class="cases">
+		{cases.map((c) => (
+			<li>
+				<a href={`/blog/${c.id}/${from ? `?from=${from}` : ''}`}>
+					<span class="kind">{c.kind}</span>
+					<strong>{short(c.title)}</strong>
+					<span>{c.description}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+)}
+
+<style>
+	.cases {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.cases li {
+		margin: 0 0 12px;
+	}
+	a {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 16px;
+		color: var(--muted);
+		font-size: 0.97rem;
+		text-decoration: none;
+		background: var(--panel);
+		border: 1px solid var(--line);
+	}
+	a:hover {
+		color: var(--muted);
+		border-color: var(--accent);
+	}
+	strong {
+		font-size: 1.15rem;
+		line-height: 1.35;
+		color: var(--ink);
+	}
+	.kind {
+		color: var(--accent);
+		font-weight: 500;
+	}
+</style>

@@ -1,0 +1,78 @@
+---
+// A nursing note, closed until the reader has tried their own. Every bracketed item
+// in the note, such as `[not assessed]`, is collected into "Complete before signing".
+interface Props {
+	kind: string;
+	time: string;
+}
+const { kind, time } = Astro.props;
+const body = await Astro.slots.render('default');
+const plain = (s: string) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const gaps = [...body.matchAll(/<(li|p)[^>]*>([\s\S]*?)<\/\1>/g)].flatMap(([, , html]) => {
+	const label = plain(html.match(/<strong>([\s\S]*?)<\/strong>/)?.[1] ?? '').replace(/:$/, '');
+	return [...html.matchAll(/<code[^>]*>(\[[\s\S]*?\])<\/code>/g)].map((m) => {
+		// For "[not assessed]", name what was missed: the words just before the bracket.
+		const before = plain(html.slice(0, m.index).replace(/<strong>[\s\S]*?<\/strong>:?/, '').replace(/<code[^>]*>[\s\S]*?<\/code>/g, '. '));
+		const what = m[1].includes('not assessed') ? before.split(/[.:/] +/).at(-1)!.replace(/^[.\s]+/, '') : '';
+		return { label, what, item: plain(m[1]) };
+	});
+});
+const written = [...body.matchAll(/<code[^>]*>\[/g)].length;
+if (written !== gaps.length) throw new Error(`${kind} ${time}: ${written} bracketed items, ${gaps.length} listed`);
+---
+
+<details class="note">
+	<summary>Show the note: {kind}, {time}</summary>
+	<div class="paper">
+		<Fragment set:html={body} />
+	</div>
+	<div class="after">
+		<h4>After the note</h4>
+		<p><strong>1. Complete before signing</strong></p>
+		<ul>
+			{gaps.map((g) => <li>{g.label && `${g.label}: `}{g.what && `${g.what} `}<code>{g.item}</code></li>)}
+		</ul>
+		<slot name="after" />
+	</div>
+</details>
+
+<style is:global>
+	.prose details.note {
+		margin: 0 0 2em;
+		background: var(--panel);
+		border: 1px solid var(--line);
+	}
+	.prose .note > summary {
+		padding: 14px 16px;
+		font-weight: 500;
+	}
+	.note .paper,
+	.note .after {
+		padding: 4px 16px 16px;
+		border-top: 1px solid var(--line);
+	}
+	.prose .note h4 {
+		margin: 1.2em 0 0.4em;
+		font-size: 1.1rem;
+		color: var(--accent);
+	}
+	.prose .note ul,
+	.prose .note ol {
+		margin: 0 0 0.8em;
+		padding-left: 1.1em;
+	}
+	.prose .note li {
+		margin: 0.35em 0;
+	}
+	.prose .note p {
+		margin: 0.6em 0;
+	}
+	.prose .note code {
+		padding: 1px 5px;
+		font: 500 0.92em var(--sans);
+		color: var(--accent);
+		background: var(--accent-wash);
+		border: 0;
+		white-space: normal;
+	}
+</style>

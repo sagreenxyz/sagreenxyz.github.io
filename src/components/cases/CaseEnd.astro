@@ -1,0 +1,62 @@
+---
+// Under a case: the conditions it covers, more cases, and the way back.
+import CaseList from './CaseList.astro';
+import { getCases } from '../../data/cases';
+interface Props {
+	title: string;
+}
+const { title } = Astro.props;
+const all = await getCases();
+const here = all.find((c) => c.title === title)!;
+const list = '/blog/bsn-conditions-checklist/';
+---
+
+<section class="case-end" data-names={JSON.stringify(Object.fromEntries(here.conditions.map((c) => [c.slug, c.name])))}>
+	<h2>Conditions in this case</h2>
+	<ul>
+		{here.conditions.map((c) => <li><a href={`${list}${c.slug}/`}>{c.name}</a></li>)}
+	</ul>
+	<h2>More cases</h2>
+	<CaseList except={here.id} />
+	<p><a href={list}>Open the full checklist</a></p>
+</section>
+
+<style>
+	.case-end {
+		padding: 28px 0 48px;
+		border-top: 1px solid var(--line);
+	}
+	h2 {
+		margin: 1.2em 0 0.6em;
+	}
+	ul {
+		padding-left: 1.2em;
+	}
+	li a,
+	p a {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	li {
+		margin: 0.5em 0;
+	}
+</style>
+
+<script>
+	// Opened from a condition's page: offer the way back to it.
+	const end = document.querySelector<HTMLElement>('.case-end')!;
+	const names = JSON.parse(end.dataset.names!);
+	const from = new URLSearchParams(location.search).get('from') || '';
+	if (names[from]) {
+		for (const host of [document.querySelector('.post-head')!, end]) {
+			const p = document.createElement('p');
+			const a = document.createElement('a');
+			a.href = `/blog/bsn-conditions-checklist/${from}/`;
+			a.textContent = `← Back to ${names[from]}`;
+			a.dataset.return = '';
+			a.style.cssText = 'display:inline-block;padding:10px 0;font-weight:500';
+			p.append(a);
+			host.prepend(p);
+		}
+	}
+</script>

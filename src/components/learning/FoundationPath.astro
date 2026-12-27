@@ -1,6 +1,7 @@
 ---
 // The study path that follows a foundation post: stages in order, each condition
 // with the reason it depends on this concept. Also handles "Back to <condition>".
+import CaseList from '../cases/CaseList.astro';
 import { foundations } from '../../data/learning-path';
 interface Props {
 	slug: string;
@@ -35,6 +36,8 @@ const aspectCount = 8;
 			</li>
 		))}
 	</ol>
+	<h2>Practice cases</h2>
+	<CaseList about={foundation.stages.flatMap((s) => s.leads.map((l) => l.slug))} />
 	{next && <p>Next foundation: <a href={next.href}>{next.title}</a></p>}
 	<p><a href={list}>Open the full checklist</a></p>
 </section>
@@ -43,6 +46,9 @@ const aspectCount = 8;
 	.path {
 		padding: 28px 0 48px;
 		border-top: 1px solid var(--line);
+	}
+	h2:not(:first-of-type) {
+		margin: 1em 0 0.6em;
 	}
 	.stages {
 		margin: 24px 0;

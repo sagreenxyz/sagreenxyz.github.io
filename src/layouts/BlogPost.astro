@@ -5,13 +5,15 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import CaseEnd from '../components/cases/CaseEnd.astro';
+import CaseStages from '../components/cases/CaseStages.astro';
 import FoundationPath from '../components/learning/FoundationPath.astro';
 import FoundationTop from '../components/learning/FoundationTop.astro';
 import ReadAloud from '../components/ReadAloud.astro';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage, foundation } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, foundation, caseStudy } = Astro.props;
 const minutes = Math.max(1, Math.round((await Astro.slots.render('default')).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 230));
 ---
 
@@ -90,12 +92,23 @@ const minutes = Math.max(1, Math.round((await Astro.slots.render('default')).rep
 						<ReadAloud target="article" />
 					</div>
 				)}
+				{caseStudy && (
+					<div class="narrow">
+						<ReadAloud target="article" skipClosed />
+					</div>
+				)}
 				<div class="narrow prose">
 					<slot />
 				</div>
 				{foundation && (
 					<div class="narrow">
 						<FoundationPath slug={foundation} />
+					</div>
+				)}
+				{caseStudy && (
+					<div class="narrow">
+						<CaseEnd title={title} />
+						<CaseStages />
 					</div>
 				)}
 			</article>

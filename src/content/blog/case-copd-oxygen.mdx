@@ -1,0 +1,168 @@
+---
+title: 'Case: too sleepy on oxygen'
+description: 'A patient with COPD has a great oxygen saturation and is hard to wake. One focused note.'
+pubDate: '2026-12-26'
+caseStudy:
+  order: 5
+  kind: 'Single-note case'
+  conditions:
+    - 'COPD: emphysema'
+    - 'COPD: chronic bronchitis'
+    - 'Respiratory acidosis'
+    - 'Acute respiratory failure'
+---
+import Note from '../../components/cases/Note.astro';
+
+*This patient is fictional. The orders are part of the story, not a treatment plan to copy.*
+
+Write your own focused note, then compare. Review [oxygenation and gas exchange](/blog/oxygenation-gas-exchange/) first if you need it.
+
+## What you find: 0600
+
+**Background:** 69-year-old, hospital day 1, admitted with a COPD flare. Allergic to codeine (vomiting). Full code. Uses 2 L of oxygen at home. Usual state: alert and oriented ×4, walks short distances. The ordered SpO₂ target is 88–92%.
+
+**In report:** "Oxygen went up to 4 L around 0200. Slept great."
+
+**What the patient says:** "Head hurts. Let me sleep." Headache not rated.
+
+**What you see and measure**
+
+- Opens eyes to voice, drifts off mid-sentence, oriented to self and place
+- Breathing shallow, wheezes throughout both lungs, faint at the bases
+- Face flushed, hands warm
+- Hands flap when held out
+
+| | 0000 | 0600 |
+| --- | --- | --- |
+| BP | 138/80 | 152/88 |
+| Heart rate | 92 | 104 |
+| Resp. rate | 22 | 12 |
+| SpO₂ | 90% on 2 L | 97% on 4 L |
+
+**What was done**
+
+- 0602: rapid response called, head of bed raised
+- 0605: oxygen lowered to 2 L, per rapid response provider
+- 0610: blood gas: pH 7.28, PaCO₂ 72, PaO₂ 88, HCO₃ 33
+- 0620: BiPAP started 12/5, FiO₂ 28%
+- 0650: easier to wake, oriented ×4, RR 18, SpO₂ 90%
+
+## Stop and think
+
+**SpO₂ is 97%. Why call rapid response?**
+
+<details>
+<summary>Show answer</summary>
+
+The patient is hard to wake, and breathing has slowed from 22 to 12. Oxygen looks fine, but carbon dioxide is building up. **Escalate first, then chart.** The saturation is also above the ordered target.
+
+</details>
+
+**Read the blood gas.**
+
+<details>
+<summary>Show answer</summary>
+
+pH is low: acidosis. PaCO₂ is high, so the lungs are the cause. HCO₃ is also high, so the kidneys are compensating. This is **partly compensated respiratory acidosis.** The high HCO₃ suggests the patient has carried extra carbon dioxide for a long time, and it has now risen further.
+
+</details>
+
+**Should you have taken the oxygen away completely?**
+
+<details>
+<summary>Show answer</summary>
+
+No. Stopping it suddenly can cause a dangerous drop in oxygen. Lower it to reach 88–92%, watch closely and get help.
+
+</details>
+
+## Questions before writing
+
+1. Who raised the oxygen at 0200, and why?
+2. Did the patient get any opioid or sedative overnight?
+3. When was the last bronchodilator treatment?
+4. What was the patient's mental status at 0000?
+5. What are the usual blood gas values?
+
+## The note
+
+<Note kind="Focused note" time="0600">
+
+#### Overview
+
+- **Date/time of assessment:** hospital day 1, 0600
+- **Reason / context:** new drowsiness, admitted with COPD flare
+- **Source of information:** patient, night shift report, direct assessment
+- **Allergies / code status / isolation:** codeine (vomiting) / full code / `[needs: isolation status]`
+- **Baseline:** alert and oriented ×4, walks short distances, 2 L home oxygen
+- **Summary:** Hard to keep awake with RR 12 and SpO₂ 97% on 4 L, above the ordered 88–92% target. PaCO₂ 72. Rapid response called at 0602.
+
+#### Vital signs
+
+- **Current:** 0600: BP 152/88, HR 104, RR 12, SpO₂ 97% on 4 L nasal cannula. Temp, glucose `[not assessed]`
+- **Previous / trend:** 0000: BP 138/80, HR 92, RR 22, SpO₂ 90% on 2 L
+
+#### Subjective
+
+- **Patient's report:** "Head hurts. Let me sleep."
+- **Pain:** headache `[needs: severity, timing, location]`
+
+#### Objective
+
+- **Neuro:** opens eyes to voice, falls asleep mid-sentence. Oriented to self and place, baseline ×4. Hands flap when held out.
+- **Respiratory:** shallow breathing, RR 12, was 22 at 0000. Wheezes throughout both lungs, faint at the bases. Cough, sputum `[not assessed]`
+- **Cardiovascular / perfusion:** HR 104, BP 152/88. Face flushed, hands warm. Rhythm `[not assessed]`
+
+#### Labs and medications
+
+- **Labs:** 0610 blood gas: pH 7.28, PaCO₂ 72, PaO₂ 88, HCO₃ 33. Drawn on 2 L, 5 minutes after the change from 4 L. Usual values `[needs: previous result]`
+- **Medications:** opioids, sedatives and last bronchodilator overnight `[needs: drug, dose, time]`
+
+#### Priority concerns
+
+1. **Poor ventilation with rising carbon dioxide:** RR 12, PaCO₂ 72, pH 7.28, hard to wake. Risk of respiratory arrest.
+2. **Oxygen above ordered target:** SpO₂ 97% on 4 L, target 88–92%
+3. **Reduced alertness:** risk of aspiration, especially with a mask on
+
+#### Actions and follow-up
+
+- **Interventions:** 0602 head of bed raised. 0605 oxygen lowered to 2 L per rapid response provider. 0620 BiPAP 12/5, FiO₂ 28%.
+- **Notifications:** 0602, rapid response called for drowsiness, RR 12 and SpO₂ 97% on 4 L. Orders received as listed. 0610 blood gas result `[needs: reported to, time]`
+- **Patient response:** 0650: easier to wake, oriented ×4, RR 18, SpO₂ 90% on BiPAP
+- **Education:** `[needs: BiPAP and oxygen target explained, teach-back]`
+- **Safety:** `[needs: aspiration and fall precautions verified, NPO status]`
+- **Plan:** `[needs: repeat blood gas time, monitoring frequency, when to call]`
+
+#### Signature
+
+`[nurse to complete: name, credentials, entry time]`
+
+<Fragment slot="after">
+
+**2. Check**
+
+- Oxygen was raised to 4 L around 0200. The reason, the SpO₂ at that time and any order aren't recorded. State this as a fact, without blame.
+- PaO₂ of 88 is high for this target and may reflect the earlier 4 L.
+
+**3. Watch for**
+
+- Falling asleep again, or RR below 12
+- Vomiting with the mask on
+- SpO₂ outside 88–92%
+
+</Fragment>
+</Note>
+
+## What this case teaches
+
+- **Oxygenation isn't ventilation.** SpO₂ can look excellent while carbon dioxide climbs.
+- **"Slept great" can be a symptom.** Wake the patient and check.
+- **Oxygen is a drug with a target.** Too much can be harmful.
+- **Morning headache, flushing and flapping hands** all point to high carbon dioxide.
+- **Chart facts, not fault.** Record the 0200 change and what followed. Report the event through your facility's system, not in the note.
+
+## Sources
+
+- [British Thoracic Society emergency oxygen guideline summary](https://pmc.ncbi.nlm.nih.gov/articles/PMC5531304): target range and controlled oxygen
+- [Emergency oxygen during a COPD exacerbation (NICE)](https://www.nice.org.uk/guidance/qs10/chapter/quality-statement-6-emergency-oxygen-during-an-exacerbation): 88–92% target
+- The case and its numbers are invented for practice. Other clinical points are general nursing knowledge. Check them against your course textbook.

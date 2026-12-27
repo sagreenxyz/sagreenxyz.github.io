@@ -7,7 +7,9 @@ import Footer from '../../../components/Footer.astro';
 import FormattedDate from '../../../components/FormattedDate.astro';
 import Header from '../../../components/Header.astro';
 import ReadAloud from '../../../components/ReadAloud.astro';
+import CaseList from '../../../components/cases/CaseList.astro';
 import { areas, aspectPrompts, aspects, everyCondition } from '../../../data/bsn-conditions';
+import { getCases } from '../../../data/cases';
 import { readFirst } from '../../../data/learning-path';
 
 export async function getStaticPaths() {
@@ -58,6 +60,7 @@ const description =
 	note?.data.description ?? `Study page for ${condition.name}, from the BSN conditions checklist.`;
 const { prev, next } = order.all;
 const before = readFirst(condition.slug);
+const hasCase = (await getCases()).some((c) => c.conditions.some((k) => k.slug === condition.slug));
 ---
 
 <!doctype html>
@@ -119,6 +122,13 @@ const before = readFirst(condition.slug);
 					</p>
 				</div>
 
+				{hasCase && (
+					<section class="practice">
+						<h2>Practice with a case</h2>
+						<CaseList about={[condition.slug]} from={condition.slug} />
+					</section>
+				)}
+
 				<nav class="next" aria-label="Conditions">
 					<a href={prev ? `${list}${prev.slug}/` : list} data-prev hidden={!prev}>
 						<span>Previous</span><b>{prev?.name}</b>
@@ -161,6 +171,12 @@ const before = readFirst(condition.slug);
 	.progress {
 		margin: 16px 0 24px;
 		color: var(--muted);
+	}
+	.practice {
+		margin: 0 0 28px;
+	}
+	.practice h2 {
+		margin-bottom: 0.5em;
 	}
 	.first {
 		margin: 0 0 24px;

@@ -1,0 +1,64 @@
+---
+// Unfolding cases: keeps each "Update" section, and everything after it, hidden until
+// the reader asks for it. Without JavaScript the whole case is shown.
+---
+
+<div class="case-stages" hidden></div>
+
+<style is:global>
+	.prose .next-stage {
+		display: block;
+		width: 100%;
+		min-height: 52px;
+		margin: 2.4em 0;
+		padding: 12px 16px;
+		font: 500 1rem var(--sans);
+		color: var(--on-accent);
+		background: var(--accent);
+		border: 0;
+		cursor: pointer;
+	}
+	.prose [data-stage][hidden],
+	.prose .next-stage[hidden] {
+		display: none;
+	}
+</style>
+
+<script>
+	const prose = document.querySelector<HTMLElement>('article .prose')!;
+	const stages: HTMLElement[] = [];
+	let box: HTMLElement | null = null;
+	for (const el of [...prose.children]) {
+		const name = el.tagName === 'H2' ? el.firstChild!.textContent!.trim() : '';
+		// The wrap-up after the last update belongs to its own final stage.
+		if (/^Update \d/.test(name) || (stages.length && name === 'What this case teaches')) {
+			box = document.createElement('div');
+			box.dataset.stage = name;
+			el.before(box);
+			stages.push(box);
+		}
+		box?.append(el);
+	}
+	stages.forEach((stage, i) => {
+		const name = stage.dataset.stage!;
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'next-stage';
+		button.textContent = name.startsWith('Update')
+			? `Continue: show ${name.charAt(0).toLowerCase()}${name.slice(1)}`
+			: 'Finish the case: see what it teaches';
+		button.hidden = i > 0;
+		stage.hidden = true;
+		stage.before(button);
+		button.addEventListener('click', () => {
+			button.hidden = true;
+			stage.hidden = false;
+			const following = stage.nextElementSibling;
+			if (following?.classList.contains('next-stage')) (following as HTMLElement).hidden = false;
+			const heading = stage.querySelector<HTMLElement>('h2')!;
+			heading.tabIndex = -1;
+			heading.focus({ preventScroll: true });
+			heading.scrollIntoView();
+		});
+	});
+</script>

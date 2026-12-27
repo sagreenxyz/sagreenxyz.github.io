@@ -228,6 +228,10 @@ b {
 .prose li::marker {
 	color: var(--accent);
 }
+.prose :is(h2, h3) {
+	/* keep linked headings clear of the sticky site header */
+	scroll-margin-top: 76px;
+}
 .prose details {
 	margin: -0.6em 0 1.8em;
 }
